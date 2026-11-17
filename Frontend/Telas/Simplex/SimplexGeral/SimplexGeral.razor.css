@@ -1,0 +1,974 @@
+﻿
+/* =========================================================
+   PÁGINA
+   ========================================================= */
+
+.simplex-page {
+    width: 100%;
+    max-width: 1550px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 35px 30px 40px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #263238;
+}
+
+    .simplex-page *,
+    .simplex-page *::before,
+    .simplex-page *::after {
+        box-sizing: border-box;
+    }
+
+
+/* =========================================================
+   CABEÇALHO
+   ========================================================= */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 30px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+    .page-header h1 {
+        margin: 0;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        line-height: 1.25;
+    }
+
+    .page-header p {
+        margin: 8px 0 0;
+        color: #6b7280;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+
+/* =========================================================
+   ALERTAS
+   ========================================================= */
+
+.alerta-erro,
+.alerta-formulacao {
+    padding: 15px 18px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.alerta-erro {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.alerta-formulacao {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+}
+
+
+/* =========================================================
+   CARREGAMENTO
+   ========================================================= */
+
+.loading {
+    min-height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    font-size: 15px;
+}
+
+
+/* =========================================================
+   CARD DA FORMULAÇÃO
+   ========================================================= */
+
+.teste-card {
+    min-width: 0;
+    margin-bottom: 30px;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03), 0 8px 25px rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.2s ease;
+}
+
+    .teste-card:hover {
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04), 0 12px 30px rgba(0, 0, 0, 0.07);
+    }
+
+
+/* =========================================================
+   CABEÇALHO DA FORMULAÇÃO
+   ========================================================= */
+
+.teste-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #edf0f2;
+}
+
+    .teste-header h2 {
+        margin: 0;
+        color: #1f2937;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+
+    .teste-header p {
+        margin: 7px 0 0;
+        color: #6b7280;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+
+/* =========================================================
+   SEÇÕES
+   ========================================================= */
+
+.section {
+    min-width: 0;
+    margin-top: 32px;
+}
+
+    .section:first-of-type {
+        margin-top: 0;
+    }
+
+.section-title-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.section-title {
+    margin: 0 0 15px;
+    color: #263238;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.section-title-container .section-title {
+    margin-bottom: 0;
+}
+
+
+/* =========================================================
+   CONTADOR
+   ========================================================= */
+
+.contador {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 85px;
+    padding: 7px 13px;
+    border-radius: 20px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   RECOMENDAÇÃO
+   ========================================================= */
+
+.recomendacao-card {
+    min-width: 0;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.recomendacao-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px;
+}
+
+    .recomendacao-grid > div {
+        min-width: 0;
+    }
+
+    .recomendacao-grid span,
+    .resultado-grid span {
+        display: block;
+        margin-bottom: 6px;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .recomendacao-grid strong {
+        display: block;
+        color: #1e293b;
+        font-size: 15px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+
+/* =========================================================
+   NUTRIENTES DA RECOMENDAÇÃO
+   ========================================================= */
+
+.nutrientes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.nutriente {
+    min-width: 0;
+    padding: 17px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+    .nutriente span {
+        display: block;
+        margin-bottom: 8px;
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .nutriente strong {
+        display: block;
+        color: #1f2937;
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+
+/* =========================================================
+   SELEÇÃO DE FERTILIZANTES
+   ========================================================= */
+
+.fertilizantes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.fertilizante-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 13px 15px;
+    background: #ffffff;
+    border: 1px solid #dfe3e8;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+    .fertilizante-item:hover {
+        background: #f8fafc;
+        border-color: #b8c2cc;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        transform: translateY(-1px);
+    }
+
+    .fertilizante-item input {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        margin: 0;
+        accent-color: #256d3f;
+        cursor: pointer;
+    }
+
+.fertilizante-nome {
+    min-width: 0;
+    color: #263238;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   TABELAS
+   ========================================================= */
+
+.table-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.fertilizantes-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+}
+
+    .fertilizantes-table th,
+    .fertilizantes-table td {
+        padding: 13px 14px;
+        border-bottom: 1px solid #edf0f2;
+        text-align: center;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .fertilizantes-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        text-transform: uppercase;
+        letter-spacing: 0.2px;
+    }
+
+    .fertilizantes-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .fertilizantes-table tbody tr {
+        transition: background 0.15s ease;
+    }
+
+        .fertilizantes-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+    .fertilizantes-table th:first-child,
+    .fertilizantes-table td:first-child {
+        text-align: left;
+    }
+
+    .fertilizantes-table td strong {
+        color: #263238;
+        font-weight: 600;
+    }
+
+
+/* =========================================================
+   CAMPOS NUMÉRICOS DA TABELA
+   ========================================================= */
+
+.campo-numero {
+    width: 105px;
+    max-width: 100%;
+    height: 38px;
+    padding: 7px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #1f2937;
+    font-size: 14px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .campo-numero:hover {
+        border-color: #94a3b8;
+    }
+
+    .campo-numero:focus {
+        border-color: #256d3f;
+        box-shadow: 0 0 0 3px rgba(37, 109, 63, 0.12);
+    }
+
+
+/* =========================================================
+   BOTÃO REMOVER FERTILIZANTE
+   ========================================================= */
+
+.btn-remover {
+    padding: 8px 13px;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+    .btn-remover:hover {
+        background: #fef2f2;
+        border-color: #fca5a5;
+    }
+
+
+/* =========================================================
+   EXIGÊNCIA NUTRICIONAL
+   ========================================================= */
+
+.nutrientes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+    .campo label {
+        color: #475569;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .campo input {
+        width: 100%;
+        min-width: 0;
+        height: 42px;
+        padding: 9px 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #1f2937;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .campo input:hover {
+            border-color: #94a3b8;
+        }
+
+        .campo input:focus {
+            border-color: #256d3f;
+            box-shadow: 0 0 0 3px rgba(37, 109, 63, 0.12);
+        }
+
+.campo-total {
+    grid-column: span 2;
+}
+
+
+/* =========================================================
+   AÇÕES DE CÁLCULO
+   ========================================================= */
+
+.acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid #edf0f2;
+}
+
+.btn-calcular {
+    min-width: 210px;
+    min-height: 44px;
+    padding: 13px 24px;
+    border: none;
+    border-radius: 9px;
+    background: #256d3f;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(37, 109, 63, 0.18);
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .btn-calcular:hover:not(:disabled) {
+        background: #1f5c35;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(37, 109, 63, 0.22);
+    }
+
+    .btn-calcular:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+    .btn-calcular:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+
+/* =========================================================
+   NOVA FORMULAÇÃO
+   ========================================================= */
+
+.btn-nova-formulacao {
+    min-height: 44px;
+    padding: 12px 20px;
+    border: 1px solid #256d3f;
+    border-radius: 9px;
+    background: #256d3f;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(37, 109, 63, 0.15);
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .btn-nova-formulacao:hover {
+        background: #1f5c35;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(37, 109, 63, 0.2);
+    }
+
+    .btn-nova-formulacao:active {
+        transform: translateY(0);
+    }
+
+
+/* =========================================================
+   REMOVER FORMULAÇÃO
+   ========================================================= */
+
+.btn-remover-formulacao {
+    padding: 10px 15px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+    .btn-remover-formulacao:hover {
+        background: #fef2f2;
+        border-color: #fca5a5;
+    }
+
+
+/* =========================================================
+   RESULTADO
+   ========================================================= */
+
+.resultado-card {
+    margin-top: 35px;
+    padding: 23px;
+    border: 1px solid #dce5df;
+    border-radius: 12px;
+    background: #fbfdfb;
+}
+
+.resultado-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e5ebe7;
+}
+
+    .resultado-header h3 {
+        margin: 0 0 7px;
+        color: #1f2937;
+        font-size: 19px;
+        line-height: 1.4;
+    }
+
+.status {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   RESUMO DO RESULTADO
+   ========================================================= */
+
+.resultado-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+}
+
+    .resultado-grid > div {
+        min-width: 0;
+        padding: 15px;
+        border: 1px solid #e3e9e5;
+        border-radius: 9px;
+        background: #ffffff;
+    }
+
+    .resultado-grid span {
+        margin-bottom: 7px;
+    }
+
+    .resultado-grid strong {
+        display: block;
+        color: #1f2937;
+        font-size: 16px;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+
+/* =========================================================
+   COMPOSIÇÃO DA MISTURA
+   ========================================================= */
+
+.resultado-fertilizantes {
+    margin-top: 28px;
+}
+
+    .resultado-fertilizantes h4 {
+        margin: 0 0 14px;
+        color: #263238;
+        font-size: 16px;
+    }
+
+
+/* =========================================================
+   MENSAGEM VAZIA
+   ========================================================= */
+
+.mensagem-vazia {
+    margin: 0;
+    padding: 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+
+/* =========================================================
+   NENHUMA FORMULAÇÃO
+   ========================================================= */
+
+.nenhuma-formulacao {
+    padding: 50px 30px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    background: #ffffff;
+    text-align: center;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+}
+
+    .nenhuma-formulacao p {
+        margin: 0 0 20px;
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+
+/* =========================================================
+   AÇÕES FINAIS — ABAIXO DA ÚLTIMA FORMULAÇÃO
+   ========================================================= */
+
+.acoes-finais {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    margin: 24px 0 32px;
+    padding-top: 22px;
+    border-top: 1px solid #e5e7eb;
+}
+
+    .acoes-finais .btn-nova-formulacao,
+    .acoes-finais .btn-pdf {
+        min-height: 44px;
+    }
+
+.btn-pdf {
+    padding: 12px 20px;
+    border: 1px solid #166534;
+    border-radius: 9px;
+    background: #166534;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(22, 101, 52, 0.15);
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .btn-pdf:hover:not(:disabled) {
+        background: #14532d;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(22, 101, 52, 0.2);
+    }
+
+    .btn-pdf:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+    .btn-pdf:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+
+/* =========================================================
+   SCROLLBAR DAS TABELAS
+   ========================================================= */
+
+.table-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 10px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+    .table-container::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+
+/* =========================================================
+   RESPONSIVIDADE — TABLET
+   ========================================================= */
+
+@media (max-width: 1200px) {
+    .recomendacao-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .nutrientes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .resultado-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .fertilizantes-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .nutrientes-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE — TABLET PEQUENO
+   ========================================================= */
+
+@media (max-width: 900px) {
+    .simplex-page {
+        padding: 25px 20px 35px;
+    }
+
+    .teste-card {
+        padding: 22px;
+    }
+
+    .fertilizantes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .recomendacao-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .nutrientes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .resultado-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE — CELULAR
+   ========================================================= */
+
+@media (max-width: 600px) {
+    .simplex-page {
+        padding: 18px 12px 25px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 22px;
+        padding-bottom: 18px;
+    }
+
+        .page-header h1 {
+            font-size: 25px;
+        }
+
+        .page-header p {
+            font-size: 14px;
+        }
+
+    .teste-card {
+        padding: 18px;
+        margin-bottom: 20px;
+        border-radius: 12px;
+    }
+
+    .teste-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+        .teste-header h2 {
+            font-size: 20px;
+        }
+
+    .btn-remover-formulacao {
+        width: 100%;
+        white-space: normal;
+    }
+
+    .section {
+        margin-top: 25px;
+    }
+
+    .section-title {
+        font-size: 17px;
+    }
+
+    .section-title-container {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .contador {
+        align-self: flex-start;
+    }
+
+    .fertilizantes-grid,
+    .recomendacao-grid,
+    .nutrientes,
+    .nutrientes-grid,
+    .resultado-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .campo-total {
+        grid-column: span 1;
+    }
+
+    .acoes {
+        justify-content: stretch;
+    }
+
+    .btn-calcular {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .resultado-card {
+        padding: 17px;
+    }
+
+    .resultado-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .acoes-finais {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 18px;
+    }
+
+        .acoes-finais .btn-nova-formulacao,
+        .acoes-finais .btn-pdf {
+            width: 100%;
+        }
+
+    .nenhuma-formulacao {
+        padding: 35px 18px;
+    }
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE — MOVIMENTO REDUZIDO
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .teste-card,
+    .fertilizante-item,
+    .campo-numero,
+    .campo input,
+    .btn-calcular,
+    .btn-nova-formulacao,
+    .btn-remover,
+    .btn-remover-formulacao,
+    .btn-pdf {
+        transition: none;
+    }
+
+        .fertilizante-item:hover,
+        .btn-calcular:hover:not(:disabled),
+        .btn-nova-formulacao:hover,
+        .btn-pdf:hover:not(:disabled) {
+            transform: none;
+        }
+}

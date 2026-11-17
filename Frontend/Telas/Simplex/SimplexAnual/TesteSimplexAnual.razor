@@ -1,0 +1,926 @@
+﻿@page "/TestarSimplexAnual"
+
+@using System
+@using System.Linq
+@using System.Threading.Tasks
+@using System.Net.Http
+@using System.Net.Http.Json
+@using System.Net.Http.Headers
+@using Agropasto.Caches
+@using Agropasto.ClassesDadosTemporarios.CachesSimplexForagem
+@using Agropasto.Services
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@implements IDisposable
+
+@inject TestarSimplexAnualService PaginaService
+@inject NavigationManager Navigation
+@inject HttpClient Http
+@inject AuthState AuthState
+@inject SessionService SessionService
+@inject IJSRuntime JS
+
+<div class="milho-page">
+
+    <header class="milho-header">
+        <div>
+            <span class="milho-eyebrow">AGROPASTO · CULTURAS ANUAIS</span>
+
+            <h1>
+                Adubação de @PaginaService.NomeCulturaSelecionada
+            </h1>
+
+            <p>
+                Formulação de fertilizantes com otimização de custo por fase.
+            </p>
+        </div>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(PaginaService.Erro))
+    {
+        <div class="milho-alerta erro">
+            @PaginaService.Erro
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(PaginaService.Aviso))
+    {
+        <div class="milho-alerta aviso">
+            @PaginaService.Aviso
+        </div>
+    }
+
+    @if (PaginaService.Carregando)
+    {
+        <div class="milho-carregando">
+            Carregando análise e fertilizantes...
+        </div>
+    }
+    else
+    {
+        <section class="milho-card">
+
+            <div class="milho-card-titulo">
+                <div>
+                    <h2>Parâmetros de cultivo</h2>
+                    <p>
+                        Configure os parâmetros aplicáveis à cultura selecionada.
+                    </p>
+                </div>
+            </div>
+
+            <div class="milho-grid">
+
+                <div class="milho-campo">
+                    <label>Produtividade esperada (t/ha)</label>
+
+                    @if (PaginaService.EhLeguminosaOuAduboVerde ||
+                                    PaginaService.CulturaAnualId == 4)
+                    {
+                        <select disabled>
+                            <option>Não se aplica</option>
+                        </select>
+
+                        <small>
+                            @if (PaginaService.CulturaAnualId == 4)
+                            {
+                                <div class="milho-nota">
+                                    A melancia será calculada sem informar produtividade em toneladas
+                                    por hectare. Entretanto, o espaçamento entre plantas e entre linhas
+                                    será utilizado para determinar a população de plantas e ajustar
+                                    proporcionalmente as quantidades de fertilizantes na formulação.
+                                </div>
+                            }
+                            else
+                            {
+                                <span>
+                                    Esta cultura não utiliza produtividade para calcular
+                                    a adubação de fundação.
+                                </span>
+                            }
+                        </small>
+                    }
+                    else if (PaginaService.ProdutividadesDisponiveis.Count > 0)
+                    {
+                        <select @bind="PaginaService.ProdutividadeTonHa">
+                            @foreach (var produtividade in PaginaService.ProdutividadesDisponiveis)
+                            {
+                                <option value="@produtividade">
+                                    @produtividade.ToString("0.##") t/ha
+                                </option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <select disabled>
+                            <option>Selecione uma cultura válida</option>
+                        </select>
+                    }
+                </div>
+
+                @if (ExibirEspacamento)
+                {
+                    <div class="milho-campo">
+                        <label>Entre plantas (m)</label>
+
+                        <input type="number"
+                               min="0.01"
+                               step="0.01"
+                               @bind="PaginaService.EspacamentoPlantas" />
+                    </div>
+
+                    <div class="milho-campo">
+                        <label>Entre linhas (m)</label>
+
+                        <input type="number"
+                               min="0.01"
+                               step="0.01"
+                               @bind="PaginaService.EspacamentoLinhas" />
+                    </div>
+                }
+
+                @if (PaginaService.ExibirSistemaCultivo)
+                {
+                    <div class="milho-campo">
+                        <label>Sistema de cultivo</label>
+
+                        <select @bind="PaginaService.PlantioDireto">
+                            <option value="@false">Plantio convencional</option>
+                            <option value="@true">Plantio direto</option>
+                        </select>
+                    </div>
+                }
+
+                @if (PaginaService.ExibirCultivoIrrigado)
+                {
+                    <div class="milho-campo milho-campo-check">
+                        <label>
+                            <input type="checkbox"
+                                   @bind="PaginaService.Irrigado" />
+                            Cultivo irrigado
+                        </label>
+                    </div>
+                }
+
+            </div>
+
+            @if (ExibirEspacamento)
+            {
+                <div class="milho-populacao">
+
+                    <div>
+                        <span>População atual</span>
+                        <strong>
+                            @PaginaService.PopulacaoAtualHa.ToString("N0")
+                            plantas/ha
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>População padrão</span>
+                        <strong>
+                            @PaginaService.PopulacaoPadraoHa.ToString("N0")
+                            plantas/ha
+                        </strong>
+                    </div>
+
+                </div>
+            }
+
+            @if (PaginaService.CulturaAnualId == 4)
+            {
+                <div class="milho-nota">
+                    A melancia será calculada sem parâmetro de produtividade
+                    em toneladas por hectare. A formulação será organizada
+                    por fase de adubação, conforme a recomendação agronômica
+                    retornada pelo backend.
+                </div>
+            }
+
+            @if (PaginaService.EhLeguminosaOuAduboVerde)
+            {
+                <div class="milho-nota">
+                    Para leguminosas e adubos verdes, a recomendação será
+                    utilizada na formulação da mistura de fundação, sem
+                    seleção de produtividade e sem fases de cobertura.
+                </div>
+            }
+
+        <button type="button"
+                class="milho-btn principal"
+                disabled="@(!PodeCalcular || PaginaService.CalculandoRecomendacao)"
+                @onclick="PaginaService.CarregarRecomendacaoAsync">
+
+            @(PaginaService.CalculandoRecomendacao
+                        ? "Calculando recomendação..."
+                        : $"Calcular recomendação de {PaginaService.NomeCulturaSelecionada}")
+
+        </button>
+
+        </section>
+
+    @if (PaginaService.Recomendacao is not null)
+        {
+            @foreach (var fase in PaginaService.Fases)
+            {
+                <section class="milho-card" @key="fase.Id">
+
+                    <div class="milho-card-titulo">
+                        <div>
+                            <span class="milho-etapa">@fase.Tipo</span>
+                            <h2>@fase.Nome</h2>
+
+                            <p>
+                                Selecione os fertilizantes e defina os
+                                limites específicos desta fase.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="milho-subtitulo">
+                        <h3>Fertilizantes disponíveis</h3>
+
+                        <span>
+                            @fase.FertilizantesSelecionados.Count selecionados
+                        </span>
+                    </div>
+
+                    <div class="milho-fertilizantes">
+
+                        @foreach (var fertilizante in PaginaService.Fertilizantes)
+                        {
+                            <label class="milho-fertilizante"
+                                   @key="fertilizante.id">
+
+                                <input type="checkbox"
+                                       checked="@PaginaService.EstaSelecionado(fase, fertilizante.id)"
+                                       @onchange="@((ChangeEventArgs e) => AoAlterarSelecao(fase, fertilizante, e))" />
+
+                                <span>
+                                    <strong>@fertilizante.produto</strong>
+                                </span>
+
+                            </label>
+                        }
+
+                    </div>
+
+                    <div class="milho-subtitulo">
+                        <h3>Fertilizantes selecionados</h3>
+
+                        <span>
+                            Composição nutricional e limites por hectare
+                        </span>
+                    </div>
+
+                    @if (fase.Entrada.Fertilizantes.Any())
+                    {
+                        <div class="milho-tabela-wrapper">
+
+                            <table class="milho-tabela">
+                                <thead>
+                                    <tr>
+                                        <th>Fertilizante</th>
+                                        <th>N (%)</th>
+                                        <th>P (%)</th>
+                                        <th>K (%)</th>
+                                        <th>S (%)</th>
+                                        <th>Mínimo (kg/ha)</th>
+                                        <th>Máximo (kg/ha)</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var entrada in fase.Entrada.Fertilizantes)
+                                    {
+                                        <tr @key="entrada.Nome">
+
+                                            <td>
+                                                <strong>@entrada.Nome</strong>
+                                            </td>
+
+                                            <td>
+                                                @((entrada.N * 100).ToString("N2"))%
+                                            </td>
+
+                                            <td>
+                                                @((entrada.P * 100).ToString("N2"))%
+                                            </td>
+
+                                            <td>
+                                                @((entrada.K * 100).ToString("N2"))%
+                                            </td>
+
+                                            <td>
+                                                @((entrada.S * 100).ToString("N2"))%
+                                            </td>
+
+                                            <td>
+                                                <input type="number"
+                                                       min="0"
+                                                       step="0.01"
+                                                       @bind="entrada.QuantidadeMinima" />
+                                            </td>
+
+                                            <td>
+                                                <input type="number"
+                                                       min="0"
+                                                       step="0.01"
+                                                       @bind="entrada.QuantidadeMaxima" />
+                                            </td>
+
+                                            <td>
+                                                <button type="button"
+                                                        class="milho-btn-remover"
+                                                        @onclick="() => PaginaService.RemoverFertilizante(fase, entrada.Nome)">
+                                                    Remover
+                                                </button>
+                                            </td>
+
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="milho-vazio">
+                            Selecione os fertilizantes que deseja avaliar.
+                        </p>
+                    }
+
+                <div class="milho-subtitulo">
+                    <h3>Exigências nutricionais</h3>
+                    <span>Valores por hectare</span>
+                </div>
+
+                <div class="milho-grid">
+
+                    <div class="milho-campo">
+                        <label>N mínimo (kg/ha)</label>
+                        <input type="number"
+                               min="0"
+                               step="0.01"
+                               @bind="fase.Entrada.Exigencia.NMin" />
+                    </div>
+
+                    <div class="milho-campo">
+                        <label>P mínimo (kg/ha)</label>
+                        <input type="number"
+                               min="0"
+                               step="0.01"
+                               @bind="fase.Entrada.Exigencia.PMin" />
+                    </div>
+
+                    <div class="milho-campo">
+                        <label>K mínimo (kg/ha)</label>
+                        <input type="number"
+                               min="0"
+                               step="0.01"
+                               @bind="fase.Entrada.Exigencia.KMin" />
+                    </div>
+
+                    <div class="milho-campo">
+                        <label>N máximo (kg/ha)</label>
+                        <input type="number"
+                               min="0"
+                               step="0.01"
+                               @bind="fase.Entrada.Exigencia.NMax" />
+                    </div>
+
+                    <div class="milho-campo">
+                        <label>P máximo (kg/ha)</label>
+                        <input type="number"
+                               min="0"
+                               step="0.01"
+                               @bind="fase.Entrada.Exigencia.PMax" />
+                    </div>
+
+                    <div class="milho-campo">
+                        <label>K máximo (kg/ha)</label>
+                        <input type="number"
+                               min="0"
+                               step="0.01"
+                               @bind="fase.Entrada.Exigencia.KMax" />
+                    </div>
+
+                    <div class="milho-campo">
+                        <label>S mínimo (kg/ha)</label>
+                        <input type="number"
+                               min="0"
+                               step="0.01"
+                               @bind="fase.Entrada.Exigencia.SMin" />
+                    </div>
+
+                    <div class="milho-campo">
+                        <label>S máximo (kg/ha)</label>
+                        <input type="number"
+                               min="0"
+                               step="0.01"
+                               @bind="fase.Entrada.Exigencia.SMax" />
+                    </div>
+
+                    <div class="milho-campo">
+                        <label>Máximo da mistura (kg/ha)</label>
+                        <input type="number"
+                               min="0.01"
+                               step="0.01"
+                               @bind="fase.Entrada.QuantidadeMaximaMistura" />
+                    </div>
+
+                </div>
+
+                <div class="milho-acoes">
+                    <button type="button"
+                            class="milho-btn principal"
+                            disabled="@fase.Calculando"
+                            @onclick="() => PaginaService.CalcularFaseAsync(fase)">
+
+                        @(fase.Calculando
+                                        ? "Calculando..."
+                                        : "Calcular mistura de menor custo")
+
+            </button>
+        </div>
+
+        @if (fase.Resultado is not null)
+                    {
+                        var resultado = fase.Resultado;
+
+                        <div class="milho-resultado">
+
+                            <h3>Resultado da formulação</h3>
+
+                            <p>
+                                Status: <strong>@resultado.Status</strong>
+                            </p>
+
+                            <div class="milho-resumo">
+
+                                <div>
+                                    <span>Custo por hectare</span>
+                                    <strong>
+                                        R$ @resultado.CustoPorHa.ToString("N2")
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Custo da área</span>
+                                    <strong>
+                                        R$ @resultado.CustoTotalArea.ToString("N2")
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Mistura por hectare</span>
+                                    <strong>
+                                        @resultado.QuantidadeTotalKgHa.ToString("N2") kg
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Mistura na área</span>
+                                    <strong>
+                                        @resultado.QuantidadeTotalAreaKg.ToString("N2") kg
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                            <div class="milho-tabela-wrapper">
+
+                                <table class="milho-tabela">
+                                    <thead>
+                                        <tr>
+                                            <th>Fertilizante</th>
+                                            <th>Gramas por planta</th>
+                                            <th>Kg por área</th>
+                                            <th>Custo da área</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        @foreach (var item in resultado.Fertilizantes)
+                                        {
+                                            <tr @key="item.Nome">
+
+                                                <td>@item.Nome</td>
+
+                                                <td>
+                                                    @item.QuantidadeGramasPlantaPadrao.ToString("N4")
+                                                </td>
+
+                                                <td>
+                                                    @item.QuantidadeKgArea.ToString("N2")
+                                                </td>
+
+                                                <td>
+                                                    R$ @item.CustoTotalArea.ToString("N2")
+                                                </td>
+
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+
+                            </div>
+
+                            <div class="milho-resumo nutrientes">
+
+                                <div>
+                                    <span>N total</span>
+                                    <strong>
+                                        @resultado.TotalNKgHa.ToString("N2") kg/ha
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>P total</span>
+                                    <strong>
+                                        @resultado.TotalPKgHa.ToString("N2") kg/ha
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>K total</span>
+                                    <strong>
+                                        @resultado.TotalKKgHa.ToString("N2") kg/ha
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>S total</span>
+                                    <strong>
+                                        @resultado.TotalSKgHa.ToString("N2") kg/ha
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </section>
+            }
+
+            @if (PaginaService.Fases.Count > 0)
+            {
+                <section class="milho-card milho-pdf-final">
+
+                    <div class="milho-card-titulo">
+                        <div>
+                            <h2>Relatório de adubação</h2>
+                            <p>
+                                Gere o PDF com os dados da análise, as formulações
+                                e os resultados das fases de adubação.
+                            </p>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(ErroPdf))
+                    {
+                        <div class="milho-alerta erro">
+                            @ErroPdf
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(MensagemPdf))
+                    {
+                        <div class="milho-alerta aviso">
+                            @MensagemPdf
+                        </div>
+                    }
+
+                <div class="milho-acoes">
+                    <button type="button"
+                            class="milho-btn principal"
+                            disabled="@GerandoPdf"
+                            @onclick="GerarRelatorioPdfAsync">
+
+                        @(GerandoPdf
+                                        ? "Gerando relatório..."
+                                        : "Gerar relatório PDF")
+
+            </button>
+        </div>
+
+                </section>
+        }
+        }
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "analiseId")]
+    public int? AnaliseIdQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "culturaAnualId")]
+    public int? CulturaAnualIdQuery { get; set; }
+
+    private bool GerandoPdf;
+    private string ErroPdf = string.Empty;
+    private string MensagemPdf = string.Empty;
+
+    private bool ExibirEspacamento =>
+    PaginaService.CulturaAnualId == 1 || // Milho
+    PaginaService.CulturaAnualId == 2 || // Feijão
+    PaginaService.CulturaAnualId == 4 || // Melancia
+    PaginaService.CulturaAnualId == 7;   // Mandioca
+
+    private bool PodeCalcular =>
+        PaginaService.EhLeguminosaOuAduboVerde ||
+        PaginaService.CulturaAnualId == 4 ||
+        PaginaService.ProdutividadesDisponiveis.Count > 0;
+
+    private void AoAlterarSelecao(
+        TesteFormulacaoAnual fase,
+        Fertilizante fertilizante,
+        ChangeEventArgs e)
+    {
+        PaginaService.AlterarSelecao(
+            fase,
+            fertilizante,
+            e);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await PaginaService.InicializarAsync(
+            AnaliseIdQuery,
+            CulturaAnualIdQuery,
+            Navigation);
+    }
+
+    private async Task GerarRelatorioPdfAsync()
+    {
+        if (GerandoPdf)
+            return;
+
+        GerandoPdf = true;
+        ErroPdf = string.Empty;
+        MensagemPdf = string.Empty;
+
+        try
+        {
+            bool sessaoValida =
+                await SessionService.VerificarSessao();
+
+            if (!sessaoValida)
+            {
+                Navigation.NavigateTo("/LOGIN");
+                return;
+            }
+
+            var sessao = AuthState.Sessao;
+
+            if (sessao is null ||
+                string.IsNullOrWhiteSpace(sessao.AccessToken))
+            {
+                ErroPdf =
+                    "Usuário não autenticado. Entre novamente no sistema.";
+                return;
+            }
+
+            if (AnaliseIdQuery is null || AnaliseIdQuery.Value <= 0)
+            {
+                ErroPdf = "Não foi possível identificar a análise de solo.";
+                return;
+            }
+
+            var recomendacao = PaginaService.Recomendacao;
+
+            if (recomendacao is null)
+            {
+                ErroPdf =
+                    "Calcule a recomendação agronômica antes de gerar o PDF.";
+                return;
+            }
+
+            var request = new
+            {
+                AnaliseId = AnaliseIdQuery.Value,
+                CulturaAnualId = PaginaService.CulturaAnualId,
+                Cultura = recomendacao.Cultura,
+
+                ProdutividadeTonHa =
+                    PaginaService.CulturaAnualId == 4
+                        ? 0
+                        : recomendacao.ProdutividadeTonHa,
+
+                AreaHa = recomendacao.AreaHa,
+
+                PlantioDireto = PaginaService.PlantioDireto,
+                Irrigado = PaginaService.Irrigado,
+
+                NitrogenioFundacao = recomendacao.NitrogenioFundacao,
+                FosforoFundacao = recomendacao.FosforoFundacao,
+                PotassioFundacao = recomendacao.PotassioFundacao,
+                NitrogenioCobertura = recomendacao.NitrogenioCobertura,
+                PotassioCobertura = recomendacao.PotassioCobertura,
+
+                Fases = PaginaService.Fases.Select(fase =>
+                {
+                    var resultado = fase.Resultado;
+
+                    return new
+                    {
+                        Tipo = fase.Tipo,
+                        Nome = fase.Nome,
+                        Status = resultado?.Status ?? "Não calculada",
+
+                        AreaHa = resultado?.AreaHa ?? recomendacao.AreaHa,
+
+                        QuantidadeKgHa =
+                            resultado?.QuantidadeTotalKgHa ?? 0,
+
+                        QuantidadeKgArea =
+                            resultado?.QuantidadeTotalAreaKg ?? 0,
+
+                        NitrogenioKgHa =
+                            resultado?.TotalNKgHa ?? 0,
+
+                        FosforoKgHa =
+                            resultado?.TotalPKgHa ?? 0,
+
+                        PotassioKgHa =
+                            resultado?.TotalKKgHa ?? 0,
+
+                        EnxofreKgHa =
+                            resultado?.TotalSKgHa ?? 0,
+
+                        CustoPorHa =
+                            resultado?.CustoPorHa ?? 0,
+
+                        CustoTotalArea =
+                            resultado?.CustoTotalArea ?? 0,
+
+                        Fertilizantes = resultado?.Fertilizantes
+                            .Select(item => new
+                            {
+                                Nome = item.Nome,
+
+                                QuantidadeKgHa =
+                                    item.QuantidadeKgHa,
+
+                                QuantidadeKgArea =
+                                    item.QuantidadeKgArea,
+
+                                QuantidadeGramasPlanta =
+                                    item.QuantidadeGramasPlantaPadrao,
+
+                                NitrogenioKgHa =
+                                    item.NKgHa,
+
+                                FosforoKgHa =
+                                    item.PKgHa,
+
+                                PotassioKgHa =
+                                    item.KKgHa,
+
+                                EnxofreKgHa =
+                                    item.SKgHa,
+
+                                CustoPorHa =
+                                    item.CustoPorHa,
+
+                                CustoTotalArea =
+                                    item.CustoTotalArea
+                            })
+                            .ToList()
+                            ?? new()
+                    };
+                }).ToList()
+            };
+
+            using var mensagem = new HttpRequestMessage(
+             HttpMethod.Post,
+             "api/relatorios/adubacao-anual/pdf");
+
+            mensagem.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    sessao.AccessToken);
+
+            mensagem.Content = JsonContent.Create(request);
+
+            using var resposta = await Http.SendAsync(mensagem);
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                var detalhe =
+                    await resposta.Content.ReadAsStringAsync();
+
+                ErroPdf =
+                    $"Não foi possível gerar o PDF. " +
+                    $"Erro HTTP {(int)resposta.StatusCode}.";
+
+                if (!string.IsNullOrWhiteSpace(detalhe))
+                    ErroPdf += $" Detalhes: {detalhe}";
+
+                return;
+            }
+
+            var pdfBytes =
+                await resposta.Content.ReadAsByteArrayAsync();
+
+            if (pdfBytes.Length == 0)
+            {
+                ErroPdf = "O servidor retornou um arquivo PDF vazio.";
+                return;
+            }
+
+            var base64 = Convert.ToBase64String(pdfBytes);
+
+            var nomeArquivo =
+                $"Relatorio_AgroPasto_Anual_{AnaliseIdQuery.Value}.pdf";
+
+            await JS.InvokeVoidAsync(
+                "downloadFile",
+                nomeArquivo,
+                "application/pdf",
+                base64);
+
+            MensagemPdf =
+                "PDF gerado com sucesso. Iniciando limpeza dos dados...";
+
+            await LimparDadosAposPdfAsync(sessao.AccessToken);
+        }
+        catch (Exception ex)
+        {
+            ErroPdf =
+                $"Erro ao gerar o relatório PDF: {ex.Message}";
+        }
+        finally
+        {
+            GerandoPdf = false;
+        }
+    }
+
+    private async Task LimparDadosAposPdfAsync(string accessToken)
+    {
+        try
+        {
+            using var mensagem = new HttpRequestMessage(
+            HttpMethod.Delete,
+            "api/relatorios/adubacao-anual/limpar-dados");
+
+            mensagem.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    accessToken);
+
+            using var resposta = await Http.SendAsync(mensagem);
+
+            var conteudo =
+                await resposta.Content.ReadAsStringAsync();
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                ErroPdf =
+                    "O PDF foi gerado, mas não foi possível limpar os dados. " +
+                    $"Erro HTTP {(int)resposta.StatusCode}.";
+
+                if (!string.IsNullOrWhiteSpace(conteudo))
+                    ErroPdf += $" Detalhes: {conteudo}";
+
+                return;
+            }
+
+            using var documento =
+                System.Text.Json.JsonDocument.Parse(conteudo);
+
+            var dados = documento.RootElement;
+
+            int correcoes =
+                dados.GetProperty("correcoesExcluidas").GetInt32();
+
+            int recomendacoes =
+                dados.GetProperty("recomendacoesExcluidas").GetInt32();
+
+            int total =
+                dados.GetProperty("totalExcluido").GetInt32();
+
+            MensagemPdf =
+                "PDF gerado e limpeza concluída com sucesso! " +
+                $"{correcoes} correções excluídas; " +
+                $"{recomendacoes} recomendações excluídas; " +
+                $"total: {total} registros. " +
+                "Análises e interpretações preservadas.";
+        }
+        catch (Exception ex)
+        {
+            ErroPdf =
+                "O PDF foi gerado, mas ocorreu um erro ao limpar os dados: " +
+                ex.Message;
+        }
+    }
+    public void Dispose()
+    {
+        PaginaService.LimparEstado();
+    }
+}

@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36623.8
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Agropasto", "Agropasto.csproj", "{3A960E07-6846-238D-FEFA-A9EDC366D566}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Backend", "..\Backend\Backend.csproj", "{5D706A43-0D26-88C7-52A2-DCD2CDBB9A05}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NgrokLauncher", "..\NgrokLauncher\NgrokLauncher.csproj", "{17BCB995-9C2F-A1B5-7D52-139571DE8115}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3A960E07-6846-238D-FEFA-A9EDC366D566}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3A960E07-6846-238D-FEFA-A9EDC366D566}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3A960E07-6846-238D-FEFA-A9EDC366D566}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3A960E07-6846-238D-FEFA-A9EDC366D566}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5D706A43-0D26-88C7-52A2-DCD2CDBB9A05}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5D706A43-0D26-88C7-52A2-DCD2CDBB9A05}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5D706A43-0D26-88C7-52A2-DCD2CDBB9A05}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5D706A43-0D26-88C7-52A2-DCD2CDBB9A05}.Release|Any CPU.Build.0 = Release|Any CPU
+		{17BCB995-9C2F-A1B5-7D52-139571DE8115}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{17BCB995-9C2F-A1B5-7D52-139571DE8115}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{17BCB995-9C2F-A1B5-7D52-139571DE8115}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{17BCB995-9C2F-A1B5-7D52-139571DE8115}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {82F7894C-EC4C-4320-9F18-E23E02A45942}
+	EndGlobalSection
+EndGlobal

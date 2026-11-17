@@ -1,0 +1,90 @@
+﻿.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    /* Fundo em degradê com as cores verde ciano*/
+    background: linear-gradient(135deg, #F5F7FA, #C3E8D3);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+
+
+/* Cartão branco do login */
+.login-card {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 20px; /* bordas arredondadas */
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    width: 350px;
+    text-align: center;
+}
+
+/* Título principal */
+.login-title {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #56C596; /* verde suave */
+    margin-bottom: 0.5rem;
+}
+
+/* Subtítulo */
+.login-subtitle {
+    font-size: 1rem;
+    color: #555;
+    margin-bottom: 1.5rem;
+}
+
+/* Grupo de campos */
+.form-group {
+    margin-bottom: 1rem;
+}
+
+/* Campos de texto arredondados */
+.form-control {
+    width: 100%;
+    padding: 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: 25px; /* arredondado */
+    font-size: 1rem;
+    outline: none;
+    transition: border 0.3s ease;
+}
+
+    /* Efeito ao focar no campo */
+    .form-control:focus {
+        border: 1px solid #56C596;
+    }
+
+/* Botão arredondado */
+.btn-login {
+    width: 100%;
+    padding: 0.9rem;
+    background: #56C596; /* verde suave */
+    color: #fff;
+    border: none;
+    border-radius: 25px; /* arredondado */
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+    /* Efeito hover no botão */
+    .btn-login:hover {
+        background: #3BAF85;
+    }
+
+/* Rodapé com links */
+.login-footer {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+    .login-footer a {
+        color: #56C596;
+        text-decoration: none;
+    }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }

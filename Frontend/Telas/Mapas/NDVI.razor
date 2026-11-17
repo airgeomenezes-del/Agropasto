@@ -1,0 +1,474 @@
+﻿
+@page "/NDVI"
+@implements IAsyncDisposable
+@using System
+@using System.Collections.Generic
+@using System.Linq
+@using System.Text.Json
+@using Microsoft.AspNetCore.Components
+@using Microsoft.JSInterop
+@using Agropasto.Services
+@inject IJSRuntime JS
+
+@inject NavigationManager Navigation
+@inject SessionService SessionService
+
+<PageTitle>NDVI | Agropasto</PageTitle>
+
+<div class="ndvi-page">
+
+    <!-- MAPA EM TELA CHEIA -->
+    <div id="ndviMap" class="ndvi-map"></div>
+
+  
+
+    <!-- PAINEL FLUTUANTE DE CONTROLES -->
+    <aside class="ndvi-sidebar">
+        <div class="ndvi-panel">
+
+            <h5 class="fw-bold mb-3">Área de análise</h5>
+
+            <label class="form-label">
+                Localização da propriedade
+            </label>
+
+            <input class="form-control"
+                   @bind="Localizacao"
+                   placeholder="Ex.: Cidade, UF" />
+
+            <button class="btn btn-outline-success w-100 mt-2"
+                    @onclick="Pesquisar"
+                    disabled="@(!MapaInicializado)">
+                    Pesquisar localização
+            </button>
+
+            <hr />
+
+            
+
+            <hr />
+
+            <button class="btn btn-success w-100"
+                    @onclick="IniciarDesenho"
+                    disabled="@(!MapaInicializado)">
+                Marcar Pontos
+            </button>
+
+            <button class="btn btn-outline-success w-100 mt-2"
+                    @onclick="FinalizarDesenho"
+                    disabled="@(!MapaInicializado)">
+                Calcular Parâmetros
+            </button>
+
+            <button class="btn btn-outline-secondary w-100 mt-2"
+                    @onclick="LimparArea"
+                    disabled="@(!MapaInicializado)">
+                Limpar área
+            </button>
+
+            <div class="ndvi-message mt-3" role="status">
+                @Mensagem
+            </div>
+
+            <div class="small text-muted mt-2">
+                Vértices selecionados: @QuantidadePontos
+            </div>
+
+            <!-- MEDIDAS DA PROPRIEDADE -->
+            @if (DesenhoFinalizado)
+            {
+                <div class="ndvi-medidas mt-3">
+
+                    <h6 class="fw-bold mb-3">
+                        Medidas da propriedade
+                    </h6>
+
+                    <div class="medida-item">
+                        <span>Área total</span>
+                        <strong>
+                            @AreaHectares.ToString("N2") ha
+                        </strong>
+                    </div>                    
+
+                    <div class="medida-item">
+                        <span>Perímetro</span>
+                        <strong>
+                            @PerimetroMetros.ToString("N2") m
+                        </strong>
+                    </div>                                       
+
+                </div>
+            }
+
+           
+            <p class="small text-muted mt-3 mb-0">
+                Imagens de satélite © Esri e colaboradores.
+            </p>
+
+        </div>
+    </aside>
+
+    <!-- TABELA DE COORDENADAS SOBRE O MAPA -->
+    @if (PontosCoordenadas.Count > 0)
+    {
+        <section class="ndvi-coordinates">
+
+            <h6 class="fw-bold mb-3">
+                Coordenadas da área
+            </h6>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered table-hover mb-0">
+
+                    <thead class="table-success">
+                        <tr>
+                            <th>Latitude</th>
+                            <th>Longitude</th>
+                            <th>Altitude</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var ponto in PontosCoordenadas)
+                        {
+                            <tr @key="ponto">
+                                <td>
+                                    @ponto.Latitude.ToString("F8")
+                                </td>
+
+                                <td>
+                                    @ponto.Longitude.ToString("F8")
+                                </td>
+
+                                <td>—</td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+            <button class="btn btn-outline-success w-100 mt-3"
+                    @onclick="CopiarCoordenadas">
+                Copiar coordenadas
+            </button>
+
+        </section>
+    }
+
+</div>
+
+@code {
+    private string Localizacao { get; set; } = "";
+
+    private DateTime DataInicial { get; set; } =
+        DateTime.Today.AddMonths(-1);
+
+    private DateTime DataFinal { get; set; } =
+        DateTime.Today;
+
+    private int NuvensMaximas { get; set; } = 20;
+
+    private bool MapaInicializado { get; set; }
+
+    private int QuantidadePontos { get; set; }
+
+    private string Mensagem { get; set; } =
+        "Carregando mapa...";
+
+    private string CoordenadasJson { get; set; } = "";
+
+    private bool DesenhoFinalizado { get; set; }
+
+    private double AreaHectares { get; set; }
+
+    private double AreaKm2 { get; set; }
+
+    private double PerimetroMetros { get; set; }
+
+    private double PerimetroKm { get; set; }
+
+    private List<PontoCoordenada> PontosCoordenadas { get; set; } = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            await JS.InvokeVoidAsync("ndviMap.init", "ndviMap");
+
+            MapaInicializado = true;
+
+            Mensagem =
+                "Pesquise a localização ou navegue pelo mapa.";
+        }
+        catch
+        {
+            Mensagem =
+                "Não foi possível carregar o mapa. Verifique a conexão e os arquivos Leaflet.";
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task Pesquisar()
+    {
+        if (string.IsNullOrWhiteSpace(Localizacao))
+        {
+            Mensagem = "Digite uma localização.";
+            return;
+        }
+
+        try
+        {
+            var local = await JS.InvokeAsync<LocalEncontrado>(
+                "ndviMap.pesquisar",
+                Localizacao);
+
+            Mensagem = $"Local encontrado: {local.Nome}";
+        }
+        catch (Exception ex)
+        {
+            Mensagem = $"Erro na pesquisa: {ex.Message}";
+        }
+    }
+
+    private async Task IniciarDesenho()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("ndviMap.iniciarDesenho");
+
+            QuantidadePontos = 0;
+            CoordenadasJson = "";
+            DesenhoFinalizado = false;
+
+            PontosCoordenadas.Clear();
+            ZerarMedidas();
+
+            Mensagem =
+                "Clique no mapa para marcar os vértices da área.";
+        }
+        catch (Exception ex)
+        {
+            Mensagem =
+                $"Erro ao iniciar desenho: {ex.Message}";
+        }
+    }
+
+    private async Task FinalizarDesenho()
+    {
+        // Verifica a quantidade de pontos sem finalizar o desenho.
+        var quantidade = await JS.InvokeAsync<int>(
+            "ndviMap.contarPontos");
+
+        // Se houver menos de 3 pontos, somente exibe o alerta.
+        if (quantidade < 3)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "É necessário marcar pelo menos 3 pontos para finalizar o polígono.");
+
+            return;
+        }
+
+        // A partir daqui, executa normalmente.
+        try
+        {
+            var pontos = await JS.InvokeAsync<JsonElement>(
+                "ndviMap.finalizarDesenho");
+
+            QuantidadePontos = pontos.GetArrayLength();
+
+            var medidas = await JS.InvokeAsync<JsonElement>(
+                "ndviMap.calcularMedidas");
+
+            AreaHectares =
+                medidas.GetProperty("areaHectares").GetDouble();
+
+            AreaKm2 =
+                medidas.GetProperty("areaKm2").GetDouble();
+
+            PerimetroMetros =
+                medidas.GetProperty("perimetroMetros").GetDouble();
+
+            PerimetroKm =
+                medidas.GetProperty("perimetroKm").GetDouble();
+
+            var lista = JsonSerializer.Deserialize<List<PontoCoordenada>>(
+                pontos.GetRawText(),
+                new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+
+            PontosCoordenadas = lista ?? new();
+
+            CoordenadasJson = JsonSerializer.Serialize(
+                pontos,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                });
+
+            DesenhoFinalizado = true;
+
+            Mensagem = "Polígono delimitado. Área e perímetro calculados.";
+        }
+        catch (Exception ex)
+        {
+            Mensagem = $"Não foi possível finalizar a área: {ex.Message}";
+        }
+    }
+
+    private async Task LimparArea()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("ndviMap.limparArea");
+
+            QuantidadePontos = 0;
+            CoordenadasJson = "";
+            DesenhoFinalizado = false;
+
+            PontosCoordenadas.Clear();
+            ZerarMedidas();
+
+            Mensagem =
+                "Área removida. Você pode desenhar novamente.";
+        }
+        catch (Exception ex)
+        {
+            Mensagem = $"Erro ao limpar a área: {ex.Message}";
+        }
+    }
+
+    private void ZerarMedidas()
+    {
+        AreaHectares = 0;
+        AreaKm2 = 0;
+        PerimetroMetros = 0;
+        PerimetroKm = 0;
+    }
+
+    private Task CriarNDVI()
+    {
+        if (DataInicial.Date > DataFinal.Date)
+        {
+            Mensagem =
+                "A data inicial não pode ser posterior à data final.";
+
+            return Task.CompletedTask;
+        }
+
+        if (DataFinal.Date > DateTime.Today)
+        {
+            Mensagem = "A data final não pode ser futura.";
+            return Task.CompletedTask;
+        }
+
+        if (!DesenhoFinalizado || QuantidadePontos < 3)
+        {
+            Mensagem =
+                "Desenhe a área e clique em Finalizar polígono.";
+
+            return Task.CompletedTask;
+        }
+
+        Mensagem =
+            $"Parâmetros validados. " +
+            $"Área: {AreaHectares:N2} ha. " +
+            $"Perímetro: {PerimetroMetros:N2} m. " +
+            $"Período: {DataInicial:dd/MM/yyyy} a {DataFinal:dd/MM/yyyy}. " +
+            $"Nuvens máximas: {NuvensMaximas}%. " +
+            "A integração com o Sentinel-2 ainda será implementada.";
+
+        return Task.CompletedTask;
+    }
+
+    private async Task CopiarCoordenadas()
+    {
+        try
+        {
+            var linhas = new List<string>
+            {
+                "Latitude\tLongitude\tAltitude"
+            };
+
+            linhas.AddRange(PontosCoordenadas.Select(p =>
+                $"{p.Latitude.ToString("F8")}\t" +
+                $"{p.Longitude.ToString("F8")}\t—"));
+
+            var texto = string.Join(
+                Environment.NewLine,
+                linhas);
+
+            await JS.InvokeVoidAsync(
+                "navigator.clipboard.writeText",
+                texto);
+
+            Mensagem = "Coordenadas copiadas. Você pode colar no Excel.";
+        }
+        catch
+        {
+            Mensagem =
+                "Não foi possível copiar as coordenadas. Verifique as permissões do navegador.";
+        }
+    }
+
+    private async Task<bool> VerificarQuantidadePontos()
+    {
+        var pontos = await JS.InvokeAsync<JsonElement>(
+            "ndviMap.obterPontos");
+
+        int quantidade = pontos.ValueKind == JsonValueKind.Array
+            ? pontos.GetArrayLength()
+            : 0;
+
+        if (quantidade < 3)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "É necessário marcar pelo menos 3 pontos no mapa.");
+
+            return false;
+        }
+
+        return true;
+    }
+
+
+    public ValueTask DisposeAsync()
+    {
+        return ValueTask.CompletedTask;
+    }
+
+    private sealed class PontoCoordenada
+    {
+        public double Latitude { get; set; }
+
+        public double Longitude { get; set; }
+    }
+
+    private sealed class LocalEncontrado
+    {
+        public string Nome { get; set; } = "";
+
+        public double Latitude { get; set; }
+
+        public double Longitude { get; set; }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var logado = await SessionService.VerificarSessao();
+
+        if (!logado)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+    }
+}

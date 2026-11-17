@@ -1,0 +1,63 @@
+﻿@inherits LayoutComponentBase
+
+@using Agropasto.Services
+
+@inject SessionService SessionService
+@inject NavigationManager Navigation
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4 barra-superior">
+
+            <a href="/Assinatura">
+                Assinar ou renovar
+            </a>
+
+            <a href="/Suporte">
+                Suporte
+            </a>
+
+            <button
+                class="btn-sair"
+                @onclick="Sair"
+                disabled="@saindo"
+                title="Sair da conta"
+                aria-label="Sair da conta">
+
+                <span class="icone-sair">×</span>
+
+            </button>
+
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+@code
+{
+    private bool saindo = false;
+
+    private async Task Sair()
+    {
+        if (saindo)
+            return;
+
+        saindo = true;
+
+        try
+        {
+            await SessionService.Sair();
+        }
+        finally
+        {
+            Navigation.NavigateTo("/", forceLoad: true);
+        }
+    }
+}

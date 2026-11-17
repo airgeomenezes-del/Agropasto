@@ -1,0 +1,992 @@
+﻿@page "/Interpretacao/{Id:int}"
+
+@using System.Net.Http.Json
+@using System.Net.Http.Headers
+@using Agropasto.Caches
+@using Agropasto.Services
+
+@inject HttpClient Http
+@inject AuthState AuthState
+@inject SessionService SessionService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+
+<div class="pagina-interpretacao">
+
+    @if (carregando)
+    {
+        <div class="loading-interpretacao">
+
+            <div class="spinner"></div>
+
+            <h3>
+                Interpretando análise...
+            </h3>
+
+            <p>
+                Aguarde enquanto analisamos os resultados do solo.
+            </p>
+
+        </div>
+    }
+    else if (Interpretacao2 == null)
+    {
+        <div class="erro-interpretacao">
+
+            <div class="icone-erro">
+                ⚠️
+            </div>
+
+            <h3>
+                Não foi possível carregar a interpretação
+            </h3>
+
+            <p>
+                A interpretação desta análise não foi encontrada.
+            </p>
+
+            <button class="btn-voltar"
+                    @onclick="Voltar">
+
+                ← Voltar
+
+            </button>
+
+        </div>
+    }
+    else
+    {
+        <!-- =====================================================
+             CABEÇALHO
+             ===================================================== -->
+
+        <div class="cabecalho-interpretacao">
+
+
+            <button class="btn-voltar"
+                    @onclick="Voltar">
+
+                Voltar
+
+            </button>
+
+
+
+            <div>
+
+                <h2>
+                    Interpretação da análise
+                </h2>
+
+                <p>
+                    Resultado da avaliação dos atributos do solo.
+                </p>
+
+            </div>          
+            
+
+            <button class="btn-voltar"
+                    @onclick="Seguir">
+
+                Seguir para Correção
+
+            </button>
+
+            
+
+        </div>
+
+
+        <!-- =====================================================
+             IDENTIFICAÇÃO
+             ===================================================== -->
+
+        <div class="card-identificacao">
+
+            <div class="identificacao-item">
+
+                <span class="rotulo">
+                    Cliente
+                </span>
+
+                <strong>
+
+                    @(string.IsNullOrWhiteSpace(Interpretacao2.Cliente)
+                                    ? "Não informado"
+                                    : Interpretacao2.Cliente)
+
+                </strong>
+
+            </div>
+
+
+            <div class="identificacao-item">
+
+                <span class="rotulo">
+                    Textura
+                </span>
+
+                <strong>
+
+                    @(string.IsNullOrWhiteSpace(Interpretacao2.Textura)
+                                    ? "Não informada"
+                                    : Interpretacao2.Textura)
+
+            </strong>
+
+            </div>
+
+
+            <div class="identificacao-item">
+
+                <span class="rotulo">
+                    ID da análise
+                </span>
+
+                <strong>
+                    @Id
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             ATRIBUTOS DO SOLO
+             ===================================================== -->
+
+        <div class="titulo-secao">
+
+            <h3>
+                🌱 Atributos do solo
+            </h3>
+
+        </div>
+
+
+        <div class="grid-resultados">
+
+
+            <!-- =================================================
+                 POTÁSSIO
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        K
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Potássio
+                        </h4>
+
+                        <span class="unidade">
+                            cmolc/dm³
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.K.ToString("N2")
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.K_Interpretacao
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 CTC
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        CTC
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            CTC pH 7
+                        </h4>
+
+                        <span class="unidade">
+                            cmolc/dm³
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.CTCTpH7.ToString("N2")
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.CTCTpH7_Interpretacao
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 CA + MG
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        Ca+Mg
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Cálcio + Magnésio
+                        </h4>
+
+                        <span class="unidade">
+                            cmolc/dm³
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.CaMg.ToString("N2")
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.CaMg_Interpretacao
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 V%
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        V%
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Saturação por bases
+                        </h4>
+
+                        <span class="unidade">
+                            %
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.V.ToString("N2") %
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.V_Interpretacao
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 M%
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        m%
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Saturação por alumínio
+                        </h4>
+
+                        <span class="unidade">
+                            0–20 cm
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.M.ToString("N2") %
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.M_Interpretacao
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 MO
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        MO
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Matéria orgânica
+                        </h4>
+
+                        <span class="unidade">
+                            0–20 cm
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.MO.ToString("N2")
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.MO_Interpretacao
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 PH
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        pH
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Acidez do solo
+                        </h4>
+
+                        <span class="unidade">
+                            pH
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.PH.ToString("N2")
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.PH_Interpretacao
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 S
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        S
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Enxofre
+                        </h4>
+
+                        <span class="unidade">
+                            mg/dm³
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.S.ToString("N2")
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.S_Interpretacao
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             FÓSFORO
+             ===================================================== -->
+
+        <div class="titulo-secao">
+
+            <h3>
+                🧪 Fósforo
+            </h3>
+
+        </div>
+
+
+        <div class="grid-resultados">
+
+
+            <!-- =================================================
+                 P IRRIGADO
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        P
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Fósforo irrigado
+                        </h4>
+
+                        <span class="unidade">
+                            mg/dm³
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.P_Irrigado.ToString("N2")
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.P_Irrigado_Interpretacao
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 P SEQUEIRO
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        P
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Fósforo sequeiro
+                        </h4>
+
+                        <span class="unidade">
+                            mg/dm³
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.P_Sequeiro.ToString("N2")
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.P_Sequeiro_Interpretacao
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 MÉTODO
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo metodo">
+                        MÉTODO
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Método de P
+                        </h4>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-metodo">
+
+                    @Interpretacao2.MetodoP
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             MICRONUTRIENTES
+             ===================================================== -->
+
+        <div class="titulo-secao">
+
+            <h3>
+                🔬 Micronutrientes
+            </h3>
+
+        </div>
+
+
+        <div class="grid-resultados">
+
+
+            <!-- =================================================
+                 BORO
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        B
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Boro
+                        </h4>
+
+                        <span class="unidade">
+                            mg/dm³
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.B.ToString("N2")
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.B_Interpretacao
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 COBRE
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        Cu
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Cobre
+                        </h4>
+
+                        <span class="unidade">
+                            mg/dm³
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.Cu.ToString("N2")
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.Cu_Interpretacao
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 MANGANÊS
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        Mn
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Manganês
+                        </h4>
+
+                        <span class="unidade">
+                            mg/dm³
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.Mn.ToString("N2")
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.Mn_Interpretacao
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ZINCO
+                 ================================================= -->
+
+            <div class="resultado-card">
+
+                <div class="resultado-cabecalho">
+
+                    <span class="resultado-simbolo">
+                        Zn
+                    </span>
+
+                    <div>
+
+                        <h4>
+                            Zinco
+                        </h4>
+
+                        <span class="unidade">
+                            mg/dm³
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="resultado-valor">
+
+                    @Interpretacao2.Zn.ToString("N2")
+
+                </div>
+
+                <div class="resultado-interpretacao">
+
+                    @Interpretacao2.Zn_Interpretacao
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             RODAPÉ
+             ===================================================== -->
+
+       
+
+        }
+
+</div>
+
+
+@code {
+
+    // =========================================================
+    // ID DA ANÁLISE
+    // =========================================================
+
+    [Parameter]
+    public int Id { get; set; }
+
+
+    // =========================================================
+    // OBJETO DE INTERPRETAÇÃO
+    // =========================================================
+
+    private Interpretacao2? Interpretacao2;
+
+
+    // =========================================================
+    // CONTROLE DE CARREGAMENTO
+    // =========================================================
+
+    private bool carregando = true;
+
+
+    // =========================================================
+    // INICIALIZAÇÃO
+    // =========================================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        var logado =
+            await SessionService.VerificarSessao();
+
+        if (!logado)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        await BuscarInterpretacao();
+    }
+
+
+    // =========================================================
+    // BUSCAR INTERPRETAÇÃO
+    // =========================================================
+
+    private async Task BuscarInterpretacao()
+    {
+        try
+        {
+            carregando = true;
+
+
+            // -------------------------------------------------
+            // VERIFICAR TOKEN
+            // -------------------------------------------------
+
+            if (string.IsNullOrWhiteSpace(
+                AuthState.AccessToken))
+            {
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+
+            // -------------------------------------------------
+            // CRIAR REQUISIÇÃO
+            // -------------------------------------------------
+
+            var request =
+                new HttpRequestMessage(
+                    HttpMethod.Post,
+                    $"api/receberAnalise/interpretar/{Id}");
+
+
+            // -------------------------------------------------
+            // TOKEN JWT
+            // -------------------------------------------------
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    AuthState.AccessToken);
+
+
+            // -------------------------------------------------
+            // ENVIAR PARA O BACKEND
+            // -------------------------------------------------
+
+            var resposta =
+                await Http.SendAsync(request);
+
+
+            // -------------------------------------------------
+            // NÃO AUTORIZADO
+            // -------------------------------------------------
+
+            if (resposta.StatusCode ==
+                System.Net.HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+
+                Navigation.NavigateTo("/");
+
+                return;
+            }
+
+
+            // -------------------------------------------------
+            // NÃO ENCONTRADO
+            // -------------------------------------------------
+
+            if (resposta.StatusCode ==
+                System.Net.HttpStatusCode.NotFound)
+            {
+                Interpretacao2 = null;
+
+                return;
+            }
+
+
+            // -------------------------------------------------
+            // OUTROS ERROS HTTP
+            // -------------------------------------------------
+
+            resposta.EnsureSuccessStatusCode();
+
+
+            // -------------------------------------------------
+            // CONVERTER JSON
+            // -------------------------------------------------
+
+            Interpretacao2 =
+                await resposta.Content
+                    .ReadFromJsonAsync<Interpretacao2>();
+
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                $"❌ Erro ao carregar interpretação:\n{ex.Message}");
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+
+    // =========================================================
+    // VOLTAR
+    // =========================================================
+
+    private void Voltar()
+    {
+        Navigation.NavigateTo(
+            "/ListaAnalises");
+    }
+    private void Seguir()
+    {
+        Navigation.NavigateTo(
+            $"/CorrecaoSolo?analiseId={Id}");
+    }
+
+}

@@ -1,0 +1,421 @@
+﻿
+/* =========================================
+   AGROPASTO - CRIAR CONTA
+   IDENTIDADE VISUAL
+========================================= */
+
+.criar-conta-container {
+    --green-dark: #17452b;
+    --green: #287a40;
+    --green-medium: #37934d;
+    --green-light: #eaf5ec;
+    --text-dark: #26382c;
+    --text-muted: #829087;
+    --border: #dce7de;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 18px;
+    box-sizing: border-box;
+    text-align: center;
+    background: radial-gradient( circle at 12% 15%, rgba(46, 125, 50, 0.12), transparent 32% ), radial-gradient( circle at 88% 85%, rgba(76, 175, 80, 0.11), transparent 34% ), linear-gradient( 135deg, #f5f9f5, #edf5ee 50%, #e7f0e8 );
+}
+
+
+/* =========================================
+   CARD PRINCIPAL
+========================================= */
+
+.form-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 430px;
+    margin: auto;
+    padding: 40px 38px 34px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid rgba(46, 125, 50, 0.12);
+    border-radius: 22px;
+    box-shadow: 0 24px 60px rgba(31, 70, 37, 0.09), 0 5px 16px rgba(31, 70, 37, 0.035);
+    text-align: center;
+    animation: cardEntrada 0.45s ease both;
+    align-items: center;
+}
+
+
+/* ANIMAÇÃO DE ENTRADA */
+
+@keyframes cardEntrada {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================================
+   LOGO
+========================================= */
+
+.logo {
+    width: 100%;
+    margin-bottom: 27px;
+    text-align: center;
+}
+
+    .logo h2 {
+        display: inline-block;
+        margin: 0;
+        color: var(--green);
+        font-size: 32px;
+        font-weight: 850;
+        letter-spacing: -1.4px;
+        line-height: 1.2;
+    }
+
+        .logo h2::after {
+            content: "";
+            display: block;
+            width: 42px;
+            height: 4px;
+            margin: 8px auto 0;
+            background: linear-gradient( 90deg, #70ad58, #2d8042 );
+            border-radius: 20px;
+        }
+
+
+/* =========================================
+   TÍTULO
+========================================= */
+
+.titulo {
+    width: 100%;
+    margin: 0 0 9px;
+    color: var(--text-dark);
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+    text-align: center;
+}
+
+
+/* =========================================
+   TEXTO INFORMATIVO
+========================================= */
+
+.instrucao {
+    width: 100%;
+    margin: 0 0 28px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+    text-align: center;
+}
+
+
+/* =========================================
+   GRUPOS DOS CAMPOS
+========================================= */
+
+.form-group {
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto 19px;
+    text-align: left;
+    align-items: center;
+}
+
+
+    /* =========================================
+   LABEL
+========================================= */
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #35483a;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.05px;
+        align-items: center;
+    }
+
+
+    /* =========================================
+   CAMPOS DE ENTRADA
+========================================= */
+
+    .form-group input {
+        display: block;
+        width: 100%;
+        height: 50px;
+        padding: 0 17px;
+        box-sizing: border-box;
+        background: #f9fbf9;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        outline: none;
+        color: var(--text-dark);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        align-items: center;
+    }
+
+
+        /* HOVER */
+
+        .form-group input:hover {
+            background: #ffffff;
+            border-color: #b6cdb9;
+        }
+
+
+        /* FOCO */
+
+        .form-group input:focus {
+            background: #ffffff;
+            border-color: var(--green);
+            box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.11), 0 2px 6px rgba(46, 125, 50, 0.04);
+        }
+
+
+        /* PLACEHOLDER */
+
+        .form-group input::placeholder {
+            color: #a1ada3;
+            font-size: 12px;
+            font-weight: 400;
+            opacity: 1;
+        }
+
+
+        /* AUTOFILL DO NAVEGADOR */
+
+        .form-group input:-webkit-autofill,
+        .form-group input:-webkit-autofill:hover,
+        .form-group input:-webkit-autofill:focus {
+            -webkit-text-fill-color: var(--text-dark);
+            transition: background-color 9999s ease-in-out 0s;
+        }
+
+
+/* =========================================
+   AJUDA DO CAMPO DE SENHA
+========================================= */
+
+.campo-ajuda {
+    display: block;
+    margin-top: 7px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   BOTÃO CADASTRAR
+========================================= */
+
+.btn-cadastrar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 340px;
+    min-height: 50px;
+    margin: 10px auto 0;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 15px;
+    background: linear-gradient( 135deg, #28763a, #37964b );
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 750;
+    letter-spacing: 0.15px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(46, 125, 50, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+}
+
+
+    /* HOVER */
+
+    .btn-cadastrar:hover:not(:disabled) {
+        background: linear-gradient( 135deg, #21652f, #2e843f );
+        transform: translateY(-2px);
+        box-shadow: 0 9px 22px rgba(46, 125, 50, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+
+    /* ACTIVE */
+
+    .btn-cadastrar:active:not(:disabled) {
+        transform: translateY(0);
+        box-shadow: 0 3px 8px rgba(46, 125, 50, 0.17);
+    }
+
+
+    /* DESABILITADO */
+
+    .btn-cadastrar:disabled {
+        opacity: 0.62;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+
+    /* FOCO ACESSÍVEL */
+
+    .btn-cadastrar:focus-visible {
+        outline: 3px solid rgba(46, 125, 50, 0.25);
+        outline-offset: 4px;
+    }
+
+
+/* =========================================
+   LINK VOLTAR AO LOGIN
+========================================= */
+
+.acessar {
+    display: inline-block;
+    align-self: center;
+    margin-top: 25px;
+    padding: 5px;
+    color: var(--green);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+
+    /* HOVER */
+
+    .acessar:hover {
+        color: var(--green-dark);
+        text-decoration: none;
+        transform: translateX(-3px);
+    }
+
+
+    /* FOCO */
+
+    .acessar:focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 3px;
+        border-radius: 5px;
+    }
+
+
+/* =========================================
+   RESPONSIVIDADE - TABLETS E CELULARES
+========================================= */
+
+@media (max-width: 600px) {
+
+    .criar-conta-container {
+        padding: 22px 15px;
+    }
+
+    .form-card {
+        max-width: 430px;
+        padding: 34px 27px 29px;
+        border-radius: 19px;
+    }
+
+    .logo {
+        margin-bottom: 25px;
+    }
+
+        .logo h2 {
+            font-size: 29px;
+        }
+
+    .titulo {
+        font-size: 23px;
+    }
+
+    .instrucao {
+        margin-bottom: 25px;
+        font-size: 12px;
+    }
+
+    .form-group {
+        max-width: 100%;
+        margin-bottom: 17px;
+    }
+
+        .form-group input {
+            height: 48px;
+            border-radius: 14px;
+        }
+
+    .btn-cadastrar {
+        max-width: 100%;
+        min-height: 48px;
+        border-radius: 14px;
+    }
+}
+
+
+/* =========================================
+   TELAS MUITO ESTREITAS
+========================================= */
+
+@media (max-width: 350px) {
+
+    .criar-conta-container {
+        padding: 16px 11px;
+    }
+
+    .form-card {
+        padding: 29px 19px 25px;
+        border-radius: 16px;
+    }
+
+    .logo h2 {
+        font-size: 26px;
+    }
+
+    .titulo {
+        font-size: 21px;
+    }
+
+    .form-group input {
+        padding: 0 12px;
+        font-size: 12px;
+    }
+}
+
+
+/* =========================================
+   ACESSIBILIDADE
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

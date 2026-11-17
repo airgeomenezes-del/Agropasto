@@ -1,0 +1,163 @@
+﻿@page "/Recuperar"
+
+@using Agropasto.Services
+@using System.Net.Mail
+
+@inject NavigationManager Navigation
+@inject SupabaseAuthService Auth
+@inject IJSRuntime JS
+
+<div class="recuperar-container">
+
+    <div class="recuperar-card">
+
+        <!-- LOGO -->
+        <div class="recuperar-logo">
+            <h2>AgroPasto</h2>
+        </div>
+
+        <!-- TÍTULO -->
+        <h3 class="recuperar-titulo">
+            Recuperar Conta
+        </h3>
+
+        <p class="recuperar-instrucao">
+            Informe seu e-mail cadastrado para receber
+            o link de redefinição da senha.
+        </p>
+
+        <!-- E-MAIL -->
+        <div class="recuperar-grupo">
+
+            <label for="email">
+                E-mail
+            </label>
+
+            <input id="email"
+                   type="email"
+                   class="recuperar-input"
+                   @bind="email"
+                   @bind:event="oninput"
+                   placeholder="Digite seu e-mail"
+                   disabled="@carregando" />
+
+        </div>
+
+        <!-- BOTÃO -->
+        <button type="button"
+                class="recuperar-botao"
+                @onclick="EnviarRecuperacao"
+                disabled="@carregando">
+
+            @if (carregando)
+            {
+                <span>Enviando...</span>
+            }
+            else
+            {
+                <span>Enviar Link de Recuperação</span>
+            }
+
+        </button>
+
+        <!-- MENSAGEM INFORMATIVA -->
+        <p class="recuperar-aviso">
+            Após receber o e-mail, clique no link
+            para cadastrar uma nova senha.
+        </p>
+
+        <!-- VOLTAR -->
+        <a href="javascript:void(0)"
+           class="recuperar-voltar"
+           @onclick="VoltarLogin">
+
+            ← Voltar ao Login
+
+        </a>
+
+    </div>
+
+</div>
+
+@code {
+
+    private string email = "";
+
+    private bool carregando = false;
+
+    private async Task EnviarRecuperacao()
+    {
+        if (carregando)
+            return;
+
+        // VERIFICA E-MAIL VAZIO
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            await MostrarMensagem(
+                "Informe seu e-mail.");
+
+            return;
+        }
+
+        // VALIDA FORMATO DO E-MAIL
+        try
+        {
+            var endereco = new MailAddress(email.Trim());
+
+            if (endereco.Address != email.Trim())
+            {
+                await MostrarMensagem(
+                    "Informe um e-mail válido.");
+
+                return;
+            }
+        }
+        catch
+        {
+            await MostrarMensagem(
+                "Informe um e-mail válido.");
+
+            return;
+        }
+
+        try
+        {
+            carregando = true;
+
+            // PÁGINA PARA REDEFINIÇÃO DA SENHA
+            string urlRetorno =
+                Navigation.BaseUri + "RedefinirSenha";
+
+            // SOLICITA ENVIO DO LINK
+            await Auth.EnviarLinkRecuperacao(
+                email.Trim(),
+                urlRetorno);
+
+            await MostrarMensagem(
+                "Solicitação realizada! Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha. Verifique também a caixa de spam.");
+
+        }
+        catch (Exception ex)
+        {
+            await MostrarMensagem(
+                $"Erro ao solicitar recuperação: {ex.Message}");
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+    private async Task MostrarMensagem(string mensagem)
+    {
+        await JS.InvokeVoidAsync(
+            "alert",
+            mensagem);
+    }
+
+    private void VoltarLogin()
+    {
+        Navigation.NavigateTo("/LOGIN");
+    }
+
+}

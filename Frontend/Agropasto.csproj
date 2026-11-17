@@ -1,0 +1,58 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>c379097f-5e1d-49b7-b76e-e49ce304de11</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="AduForragem\**" />
+    <Compile Remove="ClassesDadosTemporarios\Simplex - Cópia\**" />
+    <Compile Remove="NovaPasta1\**" />
+    <Compile Remove="NovaPasta2\**" />
+    <Content Remove="AduForragem\**" />
+    <Content Remove="ClassesDadosTemporarios\Simplex - Cópia\**" />
+    <Content Remove="NovaPasta1\**" />
+    <Content Remove="NovaPasta2\**" />
+    <EmbeddedResource Remove="AduForragem\**" />
+    <EmbeddedResource Remove="ClassesDadosTemporarios\Simplex - Cópia\**" />
+    <EmbeddedResource Remove="NovaPasta1\**" />
+    <EmbeddedResource Remove="NovaPasta2\**" />
+    <None Remove="AduForragem\**" />
+    <None Remove="ClassesDadosTemporarios\Simplex - Cópia\**" />
+    <None Remove="NovaPasta1\**" />
+    <None Remove="NovaPasta2\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="ClassesDadosTemporarios\GuardarInterp.cs" />
+    <Compile Remove="Serviços\transferenciasAnalisesQuimicas\TransferenciaGeral.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Telas\Mapas\Component.razor" />
+    <Content Remove="Telas\Pages\AnaliseSoloCorrecao\ConsultarCliente.razor" />
+    <Content Remove="Telas\Pages\AnaliseSoloCorrecao\SelecionarAnaliseParaInterpretar.razor" />
+    <Content Remove="Telas\Pages\Counter.razor" />
+    <Content Remove="Telas\Pages\Home.razor" />
+    <Content Remove="Telas\Pages\Interpretação.razor" />
+    <Content Remove="Telas\Pages\Weather.razor" />
+    <Content Remove="Telas\Simplex\Component.razor" />
+    <Content Remove="Telas\Simplex\SimplexAnual\Component.razor" />
+    <Content Remove="wwwroot\css\Inicio.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Telas\Pages\AnaliseSoloCorrecao\ConsultarCliente.razor.css" />
+    <None Remove="Telas\Pages\AnaliseSoloCorrecao\SelecionarAnaliseParaInterpretar.razor.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="9.0.10" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="9.0.10" PrivateAssets="all" />
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+  </ItemGroup>
+
+</Project>

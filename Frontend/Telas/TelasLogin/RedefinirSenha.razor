@@ -1,0 +1,276 @@
+﻿@page "/RedefinirSenha"
+
+@using Agropasto.Services
+
+@inject NavigationManager Navigation
+@inject SupabaseAuthService Auth
+@inject IJSRuntime JS
+
+<div class="redefinir-container">
+
+    <div class="redefinir-card">
+
+        <!-- LOGO -->
+        <div class="redefinir-logo">
+            <h2>AgroPasto</h2>
+        </div>
+
+        <h3 class="redefinir-titulo">
+            Redefinir Senha
+        </h3>
+
+        <p class="redefinir-instrucao">
+            Cadastre uma nova senha para acessar
+            sua conta novamente.
+        </p>
+
+        @if (!tokenValido)
+        {
+            <div class="redefinir-erro">
+                <p>
+                    O link de recuperação é inválido
+                    ou expirou.
+                </p>
+
+                <button class="redefinir-botao"
+                        @onclick="VoltarRecuperacao">
+                    Solicitar novo link
+                </button>
+            </div>
+        }
+        else
+        {
+            <!-- NOVA SENHA -->
+            <div class="redefinir-grupo">
+
+                <label for="senha">
+                    Nova senha
+                </label>
+
+                <input id="senha"
+                       type="password"
+                       class="redefinir-input"
+                       @bind="senha"
+                       @bind:event="oninput"
+                       placeholder="Digite sua nova senha"
+                       disabled="@carregando" />
+
+            </div>
+
+            <!-- CONFIRMAR SENHA -->
+            <div class="redefinir-grupo">
+
+                <label for="confirmarSenha">
+                    Confirmar nova senha
+                </label>
+
+                <input id="confirmarSenha"
+                       type="password"
+                       class="redefinir-input"
+                       @bind="confirmarSenha"
+                       @bind:event="oninput"
+                       placeholder="Repita sua nova senha"
+                       disabled="@carregando" />
+
+            </div>
+
+            <!-- BOTÃO -->
+            <button type="button"
+                    class="redefinir-botao"
+                    @onclick="SalvarNovaSenha"
+                    disabled="@carregando">
+
+                @if (carregando)
+                {
+                    <span>Salvando...</span>
+                }
+                else
+                {
+                    <span>Salvar Nova Senha</span>
+                }
+
+            </button>
+        }
+
+        <!-- VOLTAR AO LOGIN -->
+        <a href="javascript:void(0)"
+           class="redefinir-voltar"
+           @onclick="VoltarLogin">
+
+            ← Voltar ao Login
+
+        </a>
+
+    </div>
+
+</div>
+
+@code {
+
+    private string senha = "";
+    private string confirmarSenha = "";
+
+    private string accessToken = "";
+
+    private bool tokenValido = false;
+    private bool carregando = false;
+
+    protected override void OnInitialized()
+    {
+        ValidarToken();
+    }
+
+    // =====================================
+    // VALIDAR TOKEN DE RECUPERAÇÃO
+    // =====================================
+
+    private void ValidarToken()
+    {
+        try
+        {
+            var uri = new Uri(Navigation.Uri);
+
+            string fragmento = uri.Fragment.TrimStart('#');
+
+            if (string.IsNullOrWhiteSpace(fragmento))
+                return;
+
+            var parametros = fragmento.Split('&');
+
+            string tipo = "";
+            string erro = "";
+
+            foreach (var parametro in parametros)
+            {
+                var partes = parametro.Split('=', 2);
+
+                if (partes.Length != 2)
+                    continue;
+
+                string chave = partes[0];
+
+                string valor = Uri.UnescapeDataString(
+                    partes[1].Replace("+", " "));
+
+                if (chave == "access_token")
+                    accessToken = valor;
+
+                if (chave == "type")
+                    tipo = valor;
+
+                if (chave == "error_description" ||
+                    chave == "error")
+                    erro = valor;
+            }
+
+            tokenValido =
+                !string.IsNullOrWhiteSpace(accessToken) &&
+                tipo == "recovery" &&
+                string.IsNullOrWhiteSpace(erro);
+        }
+        catch
+        {
+            tokenValido = false;
+        }
+    }
+
+    // =====================================
+    // SALVAR NOVA SENHA
+    // =====================================
+
+    private async Task SalvarNovaSenha()
+    {
+        if (carregando)
+            return;
+
+        if (!tokenValido ||
+            string.IsNullOrWhiteSpace(accessToken))
+        {
+            await MostrarMensagem(
+                "Link de recuperação inválido ou expirado.");
+
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(senha))
+        {
+            await MostrarMensagem(
+                "Informe a nova senha.");
+
+            return;
+        }
+
+        if (senha.Length < 8)
+        {
+            await MostrarMensagem(
+                "A senha deve possuir pelo menos 8 caracteres.");
+
+            return;
+        }
+
+        if (senha != confirmarSenha)
+        {
+            await MostrarMensagem(
+                "As senhas são diferentes.");
+
+            return;
+        }
+
+        try
+        {
+            carregando = true;
+
+            bool sucesso = await Auth.AtualizarSenha(
+                senha,
+                accessToken);
+
+            if (sucesso)
+            {
+                await MostrarMensagem(
+                    "Senha alterada com sucesso! Faça login com sua nova senha.");
+
+                Navigation.NavigateTo("/");
+            }
+            else
+            {
+                await MostrarMensagem(
+                    "Não foi possível alterar a senha. O link pode ter expirado.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await MostrarMensagem(
+                $"Erro ao redefinir senha: {ex.Message}");
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+    // =====================================
+    // MENSAGEM
+    // =====================================
+
+    private async Task MostrarMensagem(string mensagem)
+    {
+        await JS.InvokeVoidAsync(
+            "alert",
+            mensagem);
+    }
+
+    // =====================================
+    // NAVEGAÇÃO
+    // =====================================
+
+    private void VoltarLogin()
+    {
+        Navigation.NavigateTo("/LOGIN");
+    }
+
+    private void VoltarRecuperacao()
+    {
+        Navigation.NavigateTo("/Recuperar");
+    }
+
+}

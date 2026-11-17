@@ -1,0 +1,135 @@
+﻿@page "/FaleConosco"
+
+@using Agropasto.Services
+
+@inject SessionService SessionService
+@inject NavigationManager Navigation
+
+<PageTitle>Fale Conosco | Agropasto</PageTitle>
+
+@if (verificandoSessao)
+{
+    <div class="fc-carregando">
+        <div class="fc-spinner"></div>
+        <p>Verificando acesso...</p>
+    </div>
+}
+else if (autenticado)
+{
+    <div class="fale-conosco-container">
+
+        <div class="fc-cabecalho">
+            <span class="fc-etiqueta">AGROPASTO</span>
+            <h1>Fale Conosco</h1>
+            <p>
+                Estamos à disposição para ouvir você.
+                Entre em contato para esclarecer dúvidas,
+                enviar sugestões ou relatar dificuldades.
+            </p>
+        </div>
+
+        <div class="fc-conteudo">
+
+            <div class="fc-card-email">
+                <div class="fc-icone">
+                    <span>✉</span>
+                </div>
+
+                <h2>Entre em contato por e-mail</h2>
+
+                <p>
+                    Envie sua mensagem para nossa equipe.
+                    Será um prazer receber seu contato.
+                </p>
+
+                <div class="fc-email">
+                    airgeomenezes@gmail.com
+                </div>
+
+                <a class="fc-botao"
+                   href="https://mail.google.com/mail/?view=cm&fs=1&to=airgeomenezes%40gmail.com&su=Contato%20-%20Agropasto&body=Ol%C3%A1%2C%20equipe%20Agropasto.%0A%0A"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <span>Enviar mensagem</span>
+                    <span class="fc-seta">→</span>
+                </a>
+
+                <p class="fc-observacao">
+                    Ao clicar, será aberto o aplicativo de e-mail
+                    configurado no seu dispositivo.
+                </p>
+            </div>
+
+            <div class="fc-informacoes">
+                <h3>Como podemos ajudar?</h3>
+
+                <div class="fc-item">
+                    <span class="fc-item-icone">❓</span>
+                    <div>
+                        <strong>Dúvidas</strong>
+                        <p>Tem dúvidas sobre as funcionalidades do Agropasto?</p>
+                    </div>
+                </div>
+
+                <div class="fc-item">
+                    <span class="fc-item-icone">💡</span>
+                    <div>
+                        <strong>Sugestões</strong>
+                        <p>Compartilhe ideias para melhorar nossa plataforma.</p>
+                    </div>
+                </div>
+
+                <div class="fc-item">
+                    <span class="fc-item-icone">⚙️</span>
+                    <div>
+                        <strong>Suporte técnico</strong>
+                        <p>Encontrou algum problema durante a utilização?</p>
+                    </div>
+                </div>
+
+                <div class="fc-item">
+                    <span class="fc-item-icone">🌱</span>
+                    <div>
+                        <strong>Parcerias</strong>
+                        <p>Tem interesse em desenvolver uma parceria com o Agropasto?</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="fc-rodape">
+            <span>AGROPASTO</span>
+            <p>Gestão Inteligente de Pastagens</p>
+        </div>
+
+    </div>
+}
+
+@code {
+    private bool verificandoSessao = true;
+    private bool autenticado = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            autenticado = await SessionService.VerificarSessao();
+
+            if (!autenticado)
+            {
+                Navigation.NavigateTo("/", forceLoad: true);
+                return;
+            }
+        }
+        catch
+        {
+            autenticado = false;
+            Navigation.NavigateTo("/", forceLoad: true);
+        }
+        finally
+        {
+            verificandoSessao = false;
+        }
+    }
+}

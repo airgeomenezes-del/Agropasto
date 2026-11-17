@@ -1,0 +1,210 @@
+﻿
+@using Agropasto.Services
+@using Microsoft.AspNetCore.Components.Routing
+
+@inject AuthState AuthState
+@inject AuthStorage AuthStorage
+@inject SessionService SessionService
+@inject SituacaoAssinaturaService SituacaoService
+@inject NavigationManager Navigation
+
+@if (carregando)
+{
+    <div class="tela-carregando">
+        <div class="carregando-card">
+            <h2>AgroPasto</h2>
+            <p>Verificando seu acesso...</p>
+            <div class="spinner"></div>
+        </div>
+    </div>
+}
+else
+{
+    <Router AppAssembly="@typeof(App).Assembly">
+
+        <Found Context="routeData">
+
+            @if (EhPaginaPublica(routeData.PageType))
+            {
+                <RouteView RouteData="@routeData"
+                           DefaultLayout="@typeof(LoginLayout)" />
+            }
+            else if (!AuthState.EstaLogado)
+            {
+                <RedirectToLogin />
+            }
+            else if (EhPaginaPermitidaSemAssinatura(routeData.PageType))
+            {
+                <RouteView RouteData="@routeData"
+                           DefaultLayout="@typeof(MainLayout)" />
+            }
+            else if (backendIndisponivel)
+            {
+                <LayoutView Layout="@typeof(MainLayout)">
+                    <div class="container mt-4">
+                        <div class="alert alert-warning">
+                            <h4>Não foi possível verificar seu acesso</h4>
+
+                            <p>
+                                Não conseguimos consultar sua assinatura
+                                ou período de teste neste momento.
+                                Sua sessão continua ativa.
+                            </p>
+
+                            <p>@mensagemErro</p>
+
+                            <button class="btn btn-success"
+                                    @onclick="ReconsultarAcesso"
+                                    disabled="@consultando">
+                                @(consultando
+                                    ? "Consultando..."
+                                    : "Tentar novamente")
+                            </button>
+                        </div>
+                    </div>
+                </LayoutView>
+            }
+            else if (acessoLiberado)
+            {
+                <RouteView RouteData="@routeData"
+                           DefaultLayout="@typeof(MainLayout)" />
+            }
+            else
+            {
+                <RedirectParaAssinatura />
+            }
+
+            <FocusOnNavigate RouteData="@routeData"
+                             Selector="h1" />
+
+        </Found>
+
+        <NotFound>
+            <LayoutView Layout="@typeof(LoginLayout)">
+                <div class="pagina-nao-encontrada">
+                    <h2>404</h2>
+                    <p>Página não encontrada.</p>
+                    <a href="/">Voltar para o login</a>
+                </div>
+            </LayoutView>
+        </NotFound>
+
+    </Router>
+}
+
+@code {
+    private bool carregando = true;
+    private bool acessoLiberado = false;
+    private bool backendIndisponivel = false;
+    private bool consultando = false;
+
+    private string mensagemErro = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var sessao = await AuthStorage.Recuperar();
+
+            if (sessao == null)
+            {
+                AuthState.Sair();
+                return;
+            }
+
+            AuthState.Entrar(sessao);
+
+            var resultadoSessao =
+                await SessionService.VerificarSessaoDetalhada();
+
+            if (resultadoSessao ==
+                ResultadoVerificacaoSessao.Invalida)
+            {
+                AuthState.Sair();
+                return;
+            }
+
+            if (resultadoSessao ==
+                ResultadoVerificacaoSessao.Indisponivel)
+            {
+                backendIndisponivel = true;
+                mensagemErro =
+                    "Não foi possível validar sua sessão com o Supabase.";
+                return;
+            }
+
+            await ConsultarAcesso();
+        }
+        catch (Exception ex)
+        {
+            backendIndisponivel = true;
+            mensagemErro = ex.Message;
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+    private async Task ConsultarAcesso()
+    {
+        var resultado = await SituacaoService.ConsultarAsync();
+
+        if (!resultado.Sucesso || resultado.Situacao == null)
+        {
+            backendIndisponivel = true;
+            acessoLiberado = false;
+            mensagemErro = resultado.Mensagem;
+            return;
+        }
+
+        backendIndisponivel = false;
+        mensagemErro = "";
+
+        acessoLiberado =
+            resultado.Situacao.AcessoLiberado;
+    }
+
+    private async Task ReconsultarAcesso()
+    {
+        if (consultando)
+            return;
+
+        consultando = true;
+
+        try
+        {
+            await ConsultarAcesso();
+        }
+        finally
+        {
+            consultando = false;
+        }
+    }
+
+    private bool EhPaginaPublica(Type tipo)
+    {
+        var rota = ObterRota(tipo);
+
+        return rota == "/"
+            || rota == "/CRIARCONTA"
+            || rota == "/Recuperar"
+            || rota == "/LOGIN";
+    }
+
+    private bool EhPaginaPermitidaSemAssinatura(Type tipo)
+    {
+        var rota = ObterRota(tipo);
+
+        return rota == "/Assinatura"
+            || rota == "/Suporte";
+    }
+
+    private string? ObterRota(Type tipo)
+    {
+        return tipo.GetCustomAttributes(
+                typeof(RouteAttribute), true)
+            .OfType<RouteAttribute>()
+            .FirstOrDefault()?.Template;
+    }
+}

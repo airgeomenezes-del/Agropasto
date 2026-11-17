@@ -1,0 +1,274 @@
+﻿@page "/Suporte"
+
+@using System.Linq
+@using Agropasto.Services
+
+@inject SessionService SessionService
+@inject NavigationManager Navigation
+
+@if (verificandoSessao)
+{
+    <div class="carregando">
+        <p>Verificando acesso...</p>
+    </div>
+}
+else if (autenticado)
+{
+    @* Todo o conteúdo atual da página de suporte fica aqui *@
+}
+
+
+<PageTitle>Suporte | Agropasto</PageTitle>
+
+<div class="suporte-container">
+
+    <!-- CABEÇALHO -->
+    <section class="suporte-header">
+        <div class="header-texto">
+            <span class="subtitulo">AGROPASTO</span>
+            <h1>Central de Suporte</h1>
+            <p>
+                Estamos aqui para ajudar você a aproveitar
+                todos os recursos do Agropasto.
+            </p>
+        </div>
+
+        <div class="header-icone">
+            <span>?</span>
+        </div>
+    </section>
+
+    <!-- PESQUISA -->
+    <section class="pesquisa-suporte">
+       
+    </section>
+
+    <!-- ATALHOS -->
+    <section class="atalhos-suporte">
+
+        <a href="#tutoriais" class="atalho-card">
+            <div class="atalho-icone verde">▤</div>
+            <h3>Tutoriais</h3>
+            <p>Aprenda a utilizar o sistema.</p>
+            <span class="atalho-link">Acessar <span>→</span></span>
+        </a>               
+
+        <a href="#videos" class="atalho-card">
+            <div class="atalho-icone laranja">▶</div>
+            <h3>Vídeos</h3>
+            <p>Veja explicações passo a passo.</p>
+            <span class="atalho-link">Assistir <span>→</span></span>
+        </a>
+
+        <a href="/FaleConosco" class="atalho-card">
+            <div class="atalho-icone roxo">✉</div>
+            <h3>Fale conosco</h3>
+            <p>Precisa de atendimento?</p>
+            <span class="atalho-link">
+                Acessar <span>→</span>
+            </span>
+        </a>
+
+    </section>
+
+    <!-- TUTORIAIS -->
+    <section class="secao-suporte" id="tutoriais">
+
+        
+
+    </section>
+
+    <!-- DÚVIDAS FREQUENTES -->
+    <section class="secao-suporte" id="duvidas">
+
+        <div class="secao-titulo">
+            <div>
+                <span class="secao-etiqueta">CENTRAL DE AJUDA</span>
+                <h2>Dúvidas frequentes</h2>
+                <p>Respostas para algumas dúvidas sobre o Agropasto.</p>
+            </div>
+        </div>
+
+        <div class="duvidas-lista">
+
+            @foreach (var duvida in DuvidasFiltradas)
+            {
+                <details class="duvida-item">
+                    <summary>
+                        <span>@duvida.Pergunta</span>
+                        <span class="duvida-seta">⌄</span>
+                    </summary>
+
+                    <div class="duvida-resposta">
+                        @duvida.Resposta
+                    </div>
+                </details>
+            }
+
+            @if (!DuvidasFiltradas.Any())
+            {
+                <div class="sem-resultados">
+                    <p>Nenhuma dúvida encontrada para sua pesquisa.</p>
+                </div>
+            }
+
+        </div>
+
+    </section>
+
+    <!-- VÍDEOS -->
+    <section class="secao-suporte" id="videos">
+                
+
+    </section>
+
+   
+
+    <!-- RODAPÉ -->
+    <footer class="suporte-footer">
+        <strong>AGROPASTO</strong>
+        <span>Gestão Inteligente de Pastagens</span>
+        <small>Central de Suporte</small>
+    </footer>
+
+</div>
+
+@code {
+
+    private string Pesquisa { get; set; } = "";
+
+    private List<Assunto> Assuntos = new()
+    {
+        new Assunto(
+            "🌱",
+            "Análise de solo",
+            "Cadastro, consulta e interpretação de análises de solo."
+        ),
+
+        new Assunto(
+            "🧪",
+            "Correção do solo",
+            "Recomendações de calagem e gessagem."
+        ),
+
+        new Assunto(
+            "🌾",
+            "Formulação de adubação",
+            "Formulação de adubação e otimização pelo Simplex."
+        ),
+
+        new Assunto(
+            "🛰️",
+            "Consultar Mapas",
+            "Mapeamento de áreas e monitoramento por satélite."
+        ),
+
+        new Assunto(
+            "📋",
+            "Relatórios",
+            "Consulta e geração de relatórios técnicos em PDF."
+        ),
+
+        new Assunto(
+            "👤",
+            "Conta e acesso",
+            "Cadastro, login e gerenciamento de acesso."
+        )
+    };
+
+    private List<Duvida> Duvidas = new()
+    {
+        new Duvida(
+            "Como cadastrar uma análise de solo?",
+            "Acesse o menu inicia e acesse Inserir Análise de Solo ou vá em consultar análise."
+        ),
+
+        new Duvida(
+            "Como consultar uma análise cadastrada?",
+            "Acesse a lista de análises para localizar os registros cadastrados e abrir os respectivos detalhes."
+        ),
+
+        new Duvida(
+            "Como funciona a correção do solo?",
+            "A ferramenta de correção do solo utiliza os dados da análise para calcular as recomendações de calagem e gessagem, conforme os parâmetros selecionados."
+        ),
+
+        
+        new Duvida(
+            "Como gerar um relatório em PDF?",
+            "Quando disponível na respectiva ferramenta, utilize a opção de gerar ou exportar relatório para obter o documento em PDF."
+        ),
+       
+    };
+
+    private IEnumerable<Assunto> AssuntosFiltrados =>
+        string.IsNullOrWhiteSpace(Pesquisa)
+            ? Assuntos
+            : Assuntos.Where(a =>
+                a.Titulo.Contains(Pesquisa, StringComparison.OrdinalIgnoreCase) ||
+                a.Descricao.Contains(Pesquisa, StringComparison.OrdinalIgnoreCase));
+
+    private IEnumerable<Duvida> DuvidasFiltradas =>
+        string.IsNullOrWhiteSpace(Pesquisa)
+            ? Duvidas
+            : Duvidas.Where(d =>
+                d.Pergunta.Contains(Pesquisa, StringComparison.OrdinalIgnoreCase) ||
+                d.Resposta.Contains(Pesquisa, StringComparison.OrdinalIgnoreCase));
+
+    private void LimparPesquisa()
+    {
+        Pesquisa = "";
+    }
+
+    private class Assunto
+    {
+        public string Icone { get; set; }
+        public string Titulo { get; set; }
+        public string Descricao { get; set; }
+
+        public Assunto(string icone, string titulo, string descricao)
+        {
+            Icone = icone;
+            Titulo = titulo;
+            Descricao = descricao;
+        }
+    }
+
+    private class Duvida
+    {
+        public string Pergunta { get; set; }
+        public string Resposta { get; set; }
+
+        public Duvida(string pergunta, string resposta)
+        {
+            Pergunta = pergunta;
+            Resposta = resposta;
+        }
+    }
+
+    private bool verificandoSessao = true;
+    private bool autenticado = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            autenticado = await SessionService.VerificarSessao();
+
+            if (!autenticado)
+            {
+                Navigation.NavigateTo("/", forceLoad: true);
+                return;
+            }
+        }
+        catch
+        {
+            autenticado = false;
+            Navigation.NavigateTo("/", forceLoad: true);
+        }
+        finally
+        {
+            verificandoSessao = false;
+        }
+    }
+}

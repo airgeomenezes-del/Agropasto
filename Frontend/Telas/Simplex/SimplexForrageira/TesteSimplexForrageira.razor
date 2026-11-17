@@ -1,0 +1,1394 @@
+﻿@page "/TestarSimplex"
+
+@using System.Net.Http.Json
+@using System.Net.Http.Headers
+@using Agropasto.Caches
+@using Agropasto.Services
+@using Agropasto.ClassesDadosTemporarios.CachesSimplexForagem
+@using Microsoft.AspNetCore.Components
+@using static System.Net.Mime.MediaTypeNames
+@implements IDisposable
+
+@inject HttpClient Http
+@inject AuthState AuthState
+@inject SessionService SessionService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<div class="simplex-page">
+
+    <!-- CABEÇALHO -->
+    <div class="page-header">
+        <div>
+            <h1>Formulação de Adubação</h1>
+
+            <p>
+                Crie uma ou mais formulações de adubação
+                e encontre a mistura de menor custo.
+            </p>
+        </div>
+    </div>
+
+    <!-- ERRO -->
+    @if (!string.IsNullOrWhiteSpace(Erro))
+    {
+        <div class="alerta-erro">
+            @Erro
+        </div>
+    }
+
+    <!-- AVISO -->
+    @if (!string.IsNullOrWhiteSpace(Aviso))
+    {
+        <div class="alerta-formulacao">
+            @Aviso
+        </div>
+    }
+
+    <!-- CARREGANDO -->
+    @if (Carregando)
+    {
+        <div class="loading">
+            Carregando fertilizantes...
+        </div>
+    }
+    else
+    {
+        @if (!Testes.Any())
+        {
+            <div class="nenhuma-formulacao">
+                <p>
+                    Nenhuma formulação foi criada.
+                </p>
+
+                <button type="button"
+                        class="btn-nova-formulacao"
+                        @onclick="AdicionarFormulação">
+                    + Nova formulação
+                </button>
+            </div>
+        }
+
+        @for (int i = 0; i < Testes.Count; i++)
+        {
+            var teste = Testes[i];
+
+            <div class="teste-card">
+
+                <!-- CABEÇALHO DA FORMULAÇÃO -->
+                <div class="teste-header">
+                    <div>
+                        <h2>
+                            <input type="text"
+                                   value="Adubação de Fundação" />
+                        </h2>
+
+                        <p>
+                            Configure os fertilizantes e as
+                            exigências nutricionais desta formulação.
+                        </p>
+                    </div>
+
+                    @if (Testes.Count > 1)
+                    {
+                        <button type="button"
+                                class="btn-remover-formulacao"
+                                @onclick="() => RemoverFormulação(teste)">
+                            Remover formulação
+                        </button>
+                    }
+                </div>
+
+                <!-- RECOMENDAÇÃO -->
+                @if (Recomendacao != null)
+                {
+                    <div class="section">
+
+                        <div class="section-title-container">
+                            <h3 class="section-title">
+                                Recomendação de adubação
+                            </h3>
+                        </div>
+
+                        <div class="recomendacao-card">
+                            <div class="recomendacao-grid">
+
+                                <div>
+                                    <span>Cliente</span>
+                                    <strong>
+                                        @Recomendacao.Cliente
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Forrageira</span>
+                                    <strong>
+                                        @Recomendacao.Forrageira
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Grupo</span>
+                                    <strong>
+                                        @Recomendacao.Grupo
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Exigência</span>
+                                    <strong>
+                                        @Recomendacao.Exigencia
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Sistema</span>
+                                    <strong>
+                                        @Recomendacao.Sistema
+                                    </strong>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- FERTILIZANTES -->
+                <div class="section">
+
+                    <div class="section-title-container">
+                        <h3 class="section-title">
+                            Selecione os fertilizantes para sua adubação
+                        </h3>
+
+                        <span class="contador">
+                            @teste.FertilizantesSelecionados.Count
+                            selecionados
+                        </span>
+                    </div>
+
+                    <div class="fertilizantes-grid">
+
+                        @foreach (var fertilizante in Fertilizantes)
+                        {
+                            <label class="fertilizante-item">
+
+                                <input type="checkbox"
+                                       checked="@EstaSelecionado(teste, fertilizante.id)"
+                                       @onchange="e => AlterarSelecao(teste, fertilizante, e)" />
+
+                                <span class="fertilizante-nome">
+                                    @fertilizante.produto
+                                </span>
+
+                            </label>
+                        }
+
+                    </div>
+                </div>
+
+                <!-- LIMITES DOS FERTILIZANTES -->
+                <div class="section">
+
+                    <div class="section-title-container">
+                        <h3 class="section-title">
+                            Limite dos fertilizantes
+                        </h3>
+                    </div>
+
+                    @if (teste.FertilizantesSelecionados.Any())
+                    {
+                        <div class="table-container">
+
+                            <table class="fertilizantes-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Produto</th>
+                                        <th>N (%)</th>
+                                        <th>P₂O₅ (%)</th>
+                                        <th>K₂O (%)</th>
+                                        <th>S (%)</th>
+                                        <th>Mínimo (kg)</th>
+                                        <th>Máximo (kg)</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var fertilizante in teste.FertilizantesSelecionados)
+                                    {
+                                        var entrada = teste.Entrada.Fertilizantes
+                                        .FirstOrDefault(x => x.Nome == fertilizante.produto);
+
+                                        if (entrada != null)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <strong>
+                                                        @fertilizante.produto
+                                                    </strong>
+                                                </td>
+
+                                                <td>
+                                                    @((fertilizante.Nitrogenio * 100).ToString("F2"))%
+                                                </td>
+
+                                                <td>
+                                                    @((fertilizante.Fósforo * 100).ToString("F2"))%
+                                                </td>
+
+                                                <td>
+                                                    @((fertilizante.Potássio * 100).ToString("F2"))%
+                                                </td>
+
+                                                <td>
+                                                    @((fertilizante.Exofre * 100).ToString("F2"))%
+                                                </td>
+
+                                                <td>
+                                                    <input type="number"
+                                                           class="campo-numero"
+                                                           @bind="entrada.QuantidadeMinima"
+                                                           min="0"
+                                                           step="0.01" />
+                                                </td>
+
+                                                <td>
+                                                    <input type="number"
+                                                           class="campo-numero"
+                                                           @bind="entrada.QuantidadeMaxima"
+                                                           min="0"
+                                                           step="0.01" />
+                                                </td>
+
+                                                <td>
+                                                    <button type="button"
+                                                            class="btn-remover"
+                                                            @onclick="() => RemoverFertilizante(teste, fertilizante)">
+                                                        Remover
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="mensagem-vazia">
+                            Selecione os fertilizantes acima.
+                        </p>
+                    }
+                </div>
+
+                <!-- EXIGÊNCIA NUTRICIONAL -->
+                <div class="section">
+
+                    <h3 class="section-title">
+                        Exigência nutricional
+                    </h3>
+
+                    <div class="nutrientes-grid">
+
+                        <!-- N MÍNIMO -->
+                        <div class="campo">
+                            <label>
+                                N mínimo (kg/área)
+                            </label>
+
+                            <input type="number"
+                                   @bind="teste.Entrada.Exigencia.NMin"
+                                   min="0"
+                                   step="0.01" />
+                        </div>
+
+                        <!-- P MÍNIMO -->
+                        <div class="campo">
+                            <label>
+                                P mínimo (kg/área)
+                            </label>
+
+                            <input type="number"
+                                   @bind="teste.Entrada.Exigencia.PMin"
+                                   min="0"
+                                   step="0.01" />
+                        </div>
+
+                        <!-- K MÍNIMO -->
+                        <div class="campo">
+                            <label>
+                                K mínimo (kg/área)
+                            </label>
+
+                            <input type="number"
+                                   @bind="teste.Entrada.Exigencia.KMin"
+                                   min="0"
+                                   step="0.01" />
+                        </div>
+
+                        <!-- S MÍNIMO -->
+                        <div class="campo">
+                            <label>
+                                S mínimo (kg/área)
+                            </label>
+
+                            <input type="number"
+                                   @bind="teste.Entrada.Exigencia.SMin"
+                                   min="0"
+                                   step="0.01" />
+                        </div>
+
+                        <!-- N MÁXIMO -->
+                        <div class="campo">
+                            <label>
+                                N máximo (kg/área)
+                            </label>
+
+                            <input type="number"
+                                   @bind="teste.Entrada.Exigencia.NMax"
+                                   min="0"
+                                   step="0.01" />
+                        </div>
+
+                        <!-- P MÁXIMO -->
+                        <div class="campo">
+                            <label>
+                                P máximo (kg/área)
+                            </label>
+
+                            <input type="number"
+                                   @bind="teste.Entrada.Exigencia.PMax"
+                                   min="0"
+                                   step="0.01" />
+                        </div>
+
+                        <!-- K MÁXIMO -->
+                        <div class="campo">
+                            <label>
+                                K máximo (kg/área)
+                            </label>
+
+                            <input type="number"
+                                   @bind="teste.Entrada.Exigencia.KMax"
+                                   min="0"
+                                   step="0.01" />
+                        </div>
+
+                        <!-- S MÁXIMO -->
+                        <div class="campo">
+                            <label>
+                                S máximo (kg/área)
+                            </label>
+
+                            <input type="number"
+                                   @bind="teste.Entrada.Exigencia.SMax"
+                                   min="0"
+                                   step="0.01" />
+                        </div>
+
+                        <!-- QUANTIDADE MÁXIMA -->
+                        <div class="campo campo-total">
+                            <label>
+                                Quantidade máxima da mistura (kg/área)
+                            </label>
+
+                            <input type="number"
+                                   @bind="teste.Entrada.QuantidadeMaximaMistura"
+                                   min="0"
+                                   step="0.01" />
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- CALCULAR -->
+                <div class="acoes">
+                    <button type="button"
+                            class="btn-calcular"
+                            disabled="@Calculando"
+                            @onclick="() => Calcular(teste)">
+
+                        @if (Calculando)
+                        {
+                            <span>
+                                Calculando...
+                            </span>
+                        }
+                        else
+                        {
+                            <span>
+                                Calcular formulação
+                            </span>
+                        }
+
+                    </button>
+                </div>
+
+                <!-- RESULTADO -->
+                @if (teste.Resultado != null)
+                {
+                    <div class="resultado-card">
+
+                        <div class="resultado-header">
+                            <div>
+                                <h3>
+                                    Resultado da formulação
+                                </h3>
+
+                                <span class="status">
+                                    Status:
+                                    @teste.Resultado.Status
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- RESUMO -->
+                        <div class="resultado-grid">
+
+                            <div>
+                                <span>Custo total</span>
+                                <strong>
+                                    R$ @teste.Resultado.CustoTotal.ToString("N2")
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Quantidade total</span>
+                                <strong>
+                                    @teste.Resultado.QuantidadeTotal.ToString("N2") kg
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Total N</span>
+                                <strong>
+                                    @teste.Resultado.TotalN.ToString("N2") kg
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Total P</span>
+                                <strong>
+                                    @teste.Resultado.TotalP.ToString("N2") kg
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Total K</span>
+                                <strong>
+                                    @teste.Resultado.TotalK.ToString("N2") kg
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Total S</span>
+                                <strong>
+                                    @teste.Resultado.TotalS.ToString("N2") kg
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        <!-- COMPOSIÇÃO -->
+                        <div class="resultado-fertilizantes">
+
+                            <h4>
+                                Composição da mistura
+                            </h4>
+
+                            @if (teste.Resultado.Fertilizantes.Any())
+                            {
+                                <div class="table-container">
+
+                                    <table class="fertilizantes-table">
+
+                                        <thead>
+                                            <tr>
+                                                <th>Produto</th>
+                                                <th>Quantidade (kg)</th>
+                                                <th>Preço (kg)</th>
+                                                <th>Custo</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+
+                                            @foreach (var item in teste.Resultado.Fertilizantes)
+                                            {
+                                                var fertilizante = teste.Entrada.Fertilizantes
+                                                .FirstOrDefault(x => x.Nome == item.Nome);
+
+                                                <tr>
+                                                    <td>
+                                                        <strong>
+                                                            @item.Nome
+                                                        </strong>
+                                                    </td>
+
+                                                    <td>
+                                                        @item.Quantidade.ToString("N2")
+                                                    </td>
+
+                                                    <td>
+                                                        R$ @(fertilizante?.Preco.ToString("N2") ?? "0,00")
+                                                    </td>
+
+                                                    <td>
+                                                        R$
+                                                    @(
+                                                        (
+                                                        item.Quantidade *
+                                                        (fertilizante?.Preco ?? 0)
+                                                        ).ToString("N2")
+                                                        )
+                                                </td>
+                                            </tr>
+                                                        }
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="mensagem-vazia">
+                                    Nenhum fertilizante foi utilizado.
+                                </p>
+                            }
+
+                        </div>
+                    </div>
+                }
+
+                <!-- GERAR PDF -->
+                <div class="acoes-pdf">
+                    <button type="button"
+                            class="btn-gerar-pdf"
+                            disabled="@GerandoPdf"
+                            @onclick="() => GerarPdf(teste)">
+
+                        @if (GerandoPdf)
+                        {
+                            <span>Gerando PDF...</span>
+                        }
+                        else
+                        {
+                            <span>Gerar relatório PDF</span>
+                        }
+
+                    </button>
+                </div>
+
+            </div>
+        }
+    }
+
+</div>
+
+<!-- NOVA FORMULAÇÃO -->
+<div class="nova-formulacao">
+    <button type="button"
+            class="btn-nova-formulacao"
+            @onclick="AdicionarFormulação">
+        + Nova formulação
+    </button>
+</div>
+
+@code {
+
+    [SupplyParameterFromQuery(Name = "analiseId")]
+    public int? AnaliseIdQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "forrageiraId")]
+    public int? ForrageiraIdQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "saturacaoDesejada")]
+    public double? SaturacaoDesejadaQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "prnt")]
+    public double? PrntQuery { get; set; }
+
+    private bool Carregando = true;
+    private bool Calculando = false;
+    private bool GerandoPdf = false;
+
+    private string Erro = "";
+    private string Aviso = "";
+
+    private List<Fertilizante> Fertilizantes = new();
+    private List<TesteFormulacao> Testes = new();
+
+    private RecomendacaoAdubacaoResultado? Recomendacao;
+
+    private void IrInicio()
+    {
+        Navigation.NavigateTo("/Inicio");
+    }
+
+    // =========================================================
+    // ALERTA
+    // =========================================================
+
+    private async Task Alerta()
+    {
+        await JS.InvokeVoidAsync(
+            "alert",
+            "Não foi possivel encontrar uma solução, por favor revise suas restrições e fertilizantes!");
+    }
+
+    // =========================================================
+    // INICIALIZAÇÃO
+    // =========================================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            bool sessaoValida =
+                await SessionService.VerificarSessao();
+
+            if (!sessaoValida)
+            {
+                Navigation.NavigateTo("/LOGIN");
+                return;
+            }
+
+            var sessao = AuthState.Sessao;
+
+            if (sessao == null)
+            {
+                Erro = "Usuário não autenticado.";
+                return;
+            }
+
+            var token = sessao.AccessToken;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                Erro = "Token de autenticação não encontrado.";
+                return;
+            }
+
+            Http.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            var resposta =
+            await Http.GetAsync(
+            "api/fertilizantes");
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                var mensagem =
+                    await resposta.Content.ReadAsStringAsync();
+
+                Erro =
+                    $"Erro ao carregar fertilizantes: {mensagem}";
+
+                return;
+            }
+
+            Fertilizantes =
+                await resposta.Content.ReadFromJsonAsync<List<Fertilizante>>()
+                ?? new List<Fertilizante>();
+
+            // PRIMEIRA FORMULAÇÃO
+            AdicionarFormulação();
+
+            // RECOMENDAÇÃO
+            await BuscarRecomendacao();
+        }
+        catch (Exception ex)
+        {
+            Erro = $"Erro ao carregar página: {ex.Message}";
+        }
+        finally
+        {
+            Carregando = false;
+        }
+    }
+
+    // =========================================================
+    // ADICIONAR FORMULAÇÃO
+    // =========================================================
+
+    private void AdicionarFormulação()
+    {
+        var teste = new TesteFormulacao
+        {
+            Entrada = new SimplexEntrada
+            {
+                Exigencia = new ExigenciaEntrada
+                {
+                    NMin = 0,
+                    NMax = 1000,
+
+                    PMin = 0,
+                    PMax = 1000,
+
+                    KMin = 0,
+                    KMax = 1000,
+
+                    SMin = 0,
+                    SMax = 1000
+                },
+
+                QuantidadeMaximaMistura = 10000
+            }
+        };
+
+        // Se já existe uma recomendação,
+        // a nova formulação começa com os mesmos valores.
+
+        if (Recomendacao != null)
+        {
+            teste.Entrada.Exigencia.NMin =
+                Recomendacao.Nitrogenio;
+
+            teste.Entrada.Exigencia.NMax = 1000;
+
+            teste.Entrada.Exigencia.PMin =
+                Recomendacao.Fosforo;
+
+            teste.Entrada.Exigencia.PMax = 1000;
+
+            teste.Entrada.Exigencia.KMin =
+                Recomendacao.Potassio;
+
+            teste.Entrada.Exigencia.KMax = 1000;
+
+            teste.Entrada.Exigencia.SMin =
+                Recomendacao.Enxofre;
+
+            teste.Entrada.Exigencia.SMax = 1000;
+        }
+
+        Testes.Add(teste);
+
+        Aviso = "";
+
+        StateHasChanged();
+    }
+
+    // =========================================================
+    // REMOVER FORMULAÇÃO
+    // =========================================================
+
+    private void RemoverFormulação(TesteFormulacao teste)
+    {
+        if (Testes.Count <= 1)
+            return;
+
+        Testes.Remove(teste);
+
+        Aviso = "";
+
+        StateHasChanged();
+    }
+
+    // =========================================================
+    // BUSCAR RECOMENDAÇÃO
+    // =========================================================
+
+    private async Task BuscarRecomendacao()
+    {
+        try
+        {
+            if (!AnaliseIdQuery.HasValue ||
+                !ForrageiraIdQuery.HasValue)
+            {
+                Aviso =
+                    "A análise de solo e a forrageira não foram informadas.";
+
+                return;
+            }
+
+            var request = new RecomendacaoAdubacaoRequest
+            {
+                AnaliseId = AnaliseIdQuery.Value,
+                ForrageiraId = ForrageiraIdQuery.Value,
+                Sistema = "Solteira"
+            };
+
+            var resposta =
+                await Http.PostAsJsonAsync(
+                    "api/recomendacao-adubacao",
+                    request);
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                var erro =
+                    await resposta.Content.ReadAsStringAsync();
+
+                Aviso =
+                    $"Não foi possível carregar a recomendação: {erro}";
+
+                return;
+            }
+
+            Recomendacao =
+                await resposta.Content.ReadFromJsonAsync<RecomendacaoAdubacaoResultado>();
+
+            if (Recomendacao == null)
+            {
+                Aviso =
+                    "A recomendação de adubação não foi encontrada.";
+
+                return;
+            }
+
+            // APLICA A RECOMENDAÇÃO NA PRIMEIRA FORMULAÇÃO
+
+            var teste = Testes.FirstOrDefault();
+
+            if (teste == null)
+                return;
+
+            teste.Entrada.Exigencia.NMin =
+                Math.Round(Recomendacao.Nitrogenio, 2);
+
+            teste.Entrada.Exigencia.NMax = 1000;
+
+            teste.Entrada.Exigencia.PMin =
+                Math.Round(Recomendacao.Fosforo, 2);
+
+            teste.Entrada.Exigencia.PMax = 1000;
+
+            teste.Entrada.Exigencia.KMin =
+                Math.Round(Recomendacao.Potassio, 2);
+
+            teste.Entrada.Exigencia.KMax = 1000;
+
+            teste.Entrada.Exigencia.SMin =
+                Math.Round(Recomendacao.Enxofre, 2);
+
+            teste.Entrada.Exigencia.SMax = 1000;
+        }
+        catch (Exception ex)
+        {
+            Aviso =
+                $"Erro ao carregar recomendação: {ex.Message}";
+        }
+    }
+
+    // =========================================================
+    // VERIFICAR SE FERTILIZANTE ESTÁ SELECIONADO
+    // =========================================================
+
+    private bool EstaSelecionado(
+        TesteFormulacao teste,
+        int fertilizanteId)
+    {
+        return teste.FertilizantesSelecionados
+            .Any(x => x.id == fertilizanteId);
+    }
+
+    // =========================================================
+    // SELECIONAR FERTILIZANTE
+    // =========================================================
+
+    private void AlterarSelecao(
+        TesteFormulacao teste,
+        Fertilizante fertilizante,
+        ChangeEventArgs e)
+    {
+        bool selecionado =
+            e.Value is bool valor && valor;
+
+        if (selecionado)
+        {
+            if (!EstaSelecionado(teste, fertilizante.id))
+            {
+                teste.FertilizantesSelecionados.Add(fertilizante);
+
+                teste.Entrada.Fertilizantes.Add(
+                    new FertilizanteEntrada
+                    {
+                        Nome = fertilizante.produto,
+                        Preco = fertilizante.preco_kg,
+
+                        N = fertilizante.Nitrogenio,
+                        P = fertilizante.Fósforo,
+                        K = fertilizante.Potássio,
+                        S = fertilizante.Exofre,
+
+                        QuantidadeMinima = 0,
+                        QuantidadeMaxima = 10000
+                    });
+            }
+        }
+        else
+        {
+            RemoverFertilizante(teste, fertilizante);
+        }
+
+        Aviso = "";
+
+        StateHasChanged();
+    }
+
+    // =========================================================
+    // REMOVER FERTILIZANTE
+    // =========================================================
+
+    private void RemoverFertilizante(
+        TesteFormulacao teste,
+        Fertilizante fertilizante)
+    {
+        teste.FertilizantesSelecionados
+            .RemoveAll(x => x.id == fertilizante.id);
+
+        teste.Entrada.Fertilizantes
+            .RemoveAll(x => x.Nome == fertilizante.produto);
+
+        teste.Resultado = null;
+    }
+
+    // =========================================================
+    // CALCULAR
+    // =========================================================
+
+    private async Task Calcular(TesteFormulacao teste)
+    {
+        Erro = "";
+        Aviso = "";
+
+        teste.Resultado = null;
+
+        if (!teste.FertilizantesSelecionados.Any())
+        {
+            Aviso = "Selecione pelo menos um fertilizante.";
+            return;
+        }
+
+        if (teste.Entrada.QuantidadeMaximaMistura <= 0)
+        {
+            Aviso =
+                "Informe uma quantidade máxima da mistura maior que zero.";
+
+            return;
+        }
+
+        // VALIDAR FERTILIZANTES
+
+        foreach (var fertilizante in teste.Entrada.Fertilizantes)
+        {
+            if (fertilizante.QuantidadeMinima < 0)
+            {
+                Aviso =
+                    $"A quantidade mínima de {fertilizante.Nome} não pode ser negativa.";
+
+                return;
+            }
+
+            if (fertilizante.QuantidadeMaxima <
+                fertilizante.QuantidadeMinima)
+            {
+                Aviso =
+                    $"A quantidade máxima de {fertilizante.Nome} deve ser maior ou igual à quantidade mínima.";
+
+                return;
+            }
+        }
+
+        var exigencia = teste.Entrada.Exigencia;
+
+        // VALIDAR N
+
+        if (exigencia.NMax < exigencia.NMin)
+        {
+            Aviso =
+                "O N máximo deve ser maior ou igual ao N mínimo.";
+
+            return;
+        }
+
+        // VALIDAR P
+
+        if (exigencia.PMax < exigencia.PMin)
+        {
+            Aviso =
+                "O P máximo deve ser maior ou igual ao P mínimo.";
+
+            return;
+        }
+
+        // VALIDAR K
+
+        if (exigencia.KMax < exigencia.KMin)
+        {
+            Aviso =
+                "O K máximo deve ser maior ou igual ao K mínimo.";
+
+            return;
+        }
+
+        // VALIDAR S
+
+        if (exigencia.SMax < exigencia.SMin)
+        {
+            Aviso =
+                "O S máximo deve ser maior ou igual ao S mínimo.";
+
+            return;
+        }
+
+        try
+        {
+            Calculando = true;
+
+            var resposta =
+                await Http.PostAsJsonAsync(
+                    "api/Adubacao/calcular",
+                    teste.Entrada);
+
+            var conteudo =
+                await resposta.Content.ReadAsStringAsync();
+
+            FormulacaoResultado? resultado = null;
+
+            try
+            {
+                resultado =
+                    System.Text.Json.JsonSerializer.Deserialize<FormulacaoResultado>(
+                        conteudo,
+                        new System.Text.Json.JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        });
+            }
+            catch
+            {
+                // Tratamento abaixo.
+            }
+
+            // SEM SOLUÇÃO
+
+            if (resultado != null &&
+                (
+                    resultado.Status.Contains(
+                        "Não foi encontrada",
+                        StringComparison.OrdinalIgnoreCase)
+
+                    ||
+
+                    resultado.Status.Contains(
+                        "Nenhuma solução",
+                        StringComparison.OrdinalIgnoreCase)
+
+                    ||
+
+                    resultado.Status.Contains(
+                        "inviável",
+                        StringComparison.OrdinalIgnoreCase)
+
+                    ||
+
+                    resultado.Status.Contains(
+                        "inviavel",
+                        StringComparison.OrdinalIgnoreCase)
+                ))
+            {
+                Aviso =
+                    "Não foi encontrada uma solução ótima para os limites e fertilizantes informados.";
+
+                await Alerta();
+
+                return;
+            }
+
+            // ERRO HTTP
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                if (resultado != null &&
+                    !string.IsNullOrWhiteSpace(resultado.Status))
+                {
+                    Aviso =
+                        "Não foi encontrada uma solução ótima para os limites e fertilizantes informados.";
+
+                    await Alerta();
+                }
+                else
+                {
+                    Erro =
+                        $"Erro ao calcular formulação: {conteudo}";
+
+                    await Alerta();
+                }
+
+                return;
+            }
+
+            if (resultado == null)
+            {
+                Erro =
+                    "Não foi possível interpretar o resultado da formulação.";
+
+                await Alerta();
+
+                return;
+            }
+
+            // SALVAR RESULTADO SOMENTE NESTA FORMULAÇÃO
+
+            teste.Resultado = resultado;
+        }
+        catch (Exception ex)
+        {
+            Erro =
+                $"Erro ao calcular formulação: {ex.Message}";
+
+            await Alerta();
+        }
+        finally
+        {
+            Calculando = false;
+        }
+    }
+
+    // =========================================================
+    // GERAR PDF E LIMPAR DADOS AUTOMATICAMENTE
+    // =========================================================
+
+    private async Task GerarPdf(TesteFormulacao teste)
+    {
+        Erro = "";
+        Aviso = "";
+
+        // VERIFICAR RESULTADO
+
+        if (teste.Resultado == null)
+        {
+            Aviso =
+                "Calcule a formulação antes de gerar o PDF.";
+
+            return;
+        }
+
+        // VERIFICAR IDs
+
+        if (!AnaliseIdQuery.HasValue ||
+            !ForrageiraIdQuery.HasValue)
+        {
+            Aviso =
+                "A análise ou a forrageira não foi informada.";
+
+            return;
+        }
+
+        try
+        {
+            GerandoPdf = true;
+
+            // =================================================
+            // 1. SELECIONAR SOMENTE OS FERTILIZANTES UTILIZADOS
+            // =================================================
+
+            var fertilizantesPdf =
+                teste.Resultado.Fertilizantes
+
+                    .Where(x => x.Quantidade > 0)
+
+                    .Select(x =>
+                    {
+                        var entrada =
+                            teste.Entrada.Fertilizantes
+                                .FirstOrDefault(f => f.Nome == x.Nome);
+
+                        var preco = entrada?.Preco ?? 0;
+
+                        return new FertilizantePdfDto
+                        {
+                            Nome = x.Nome,
+                            Quantidade = x.Quantidade,
+                            Preco = preco,
+                            Custo = x.Quantidade * preco
+                        };
+                    })
+
+                    .ToList();
+
+            if (!fertilizantesPdf.Any())
+            {
+                Aviso =
+                    "Nenhum fertilizante foi utilizado na formulação.";
+
+                return;
+            }
+
+            // =================================================
+            // 2. MONTAR REQUISIÇÃO
+            // =================================================
+
+            var request = new RelatorioPdfRequest
+            {
+                AnaliseId = AnaliseIdQuery.Value,
+                ForrageiraId = ForrageiraIdQuery.Value,
+
+                Prnt = PrntQuery ?? 0,
+                SaturacaoDesejada = SaturacaoDesejadaQuery ?? 0,
+
+                Fertilizantes = fertilizantesPdf
+            };
+
+            // =================================================
+            // 3. GERAR PDF NO BACKEND
+            // =================================================
+
+            var resposta =
+                await Http.PostAsJsonAsync(
+                    "api/relatorios/pdf",
+                    request);
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                var mensagem =
+                    await resposta.Content.ReadAsStringAsync();
+
+                Erro = $"Erro ao gerar PDF: {mensagem}";
+
+                return;
+            }
+
+            // =================================================
+            // 4. RECEBER PDF
+            // =================================================
+
+            var pdf =
+                await resposta.Content.ReadAsByteArrayAsync();
+
+            if (pdf == null || pdf.Length == 0)
+            {
+                Erro = "O servidor retornou um PDF vazio.";
+                return;
+            }
+
+            // =================================================
+            // 5. INICIAR DOWNLOAD
+            // =================================================
+
+            var base64 =
+                Convert.ToBase64String(pdf);
+
+            await JS.InvokeVoidAsync(
+                "downloadFile",
+                $"Relatorio_AgroPasto_{AnaliseIdQuery.Value}.pdf",
+                "application/pdf",
+                base64);
+
+            // =================================================
+            // 6. LIMPAR DADOS DO USUÁRIO
+            // =================================================
+
+            var respostaLimpeza =
+                await Http.DeleteAsync(
+                    "api/relatorios/limpar-dados");
+
+            if (!respostaLimpeza.IsSuccessStatusCode)
+            {
+                var mensagemLimpeza =
+                    await respostaLimpeza.Content.ReadAsStringAsync();
+
+                Erro =
+                    "O PDF foi gerado e o download foi iniciado, " +
+                    "mas ocorreu um erro ao limpar os dados.";
+
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    Erro + "\n\n" + mensagemLimpeza);
+
+                return;
+            }
+
+            // =================================================
+            // 7. LER RESULTADO DA LIMPEZA
+            // =================================================
+
+            var conteudoLimpeza =
+                await respostaLimpeza.Content.ReadAsStringAsync();
+
+            using var documento =
+                System.Text.Json.JsonDocument.Parse(conteudoLimpeza);
+
+            var dados = documento.RootElement;
+
+            bool sucesso =
+                dados.GetProperty("sucesso").GetBoolean();
+
+            if (!sucesso)
+            {
+                Erro =
+                    "O PDF foi gerado, mas a limpeza não foi confirmada.";
+
+                return;
+            }
+
+            int correcoes =
+                dados.GetProperty("correcoesExcluidas").GetInt32();
+
+            int recomendacoes =
+                dados.GetProperty("recomendacoesExcluidas").GetInt32();
+
+            int total =
+                dados.GetProperty("totalExcluido").GetInt32();
+
+            // =================================================
+            // 8. CONFIRMAR OPERAÇÃO
+            // =================================================
+
+            
+            // =================================================
+            // 9. RETORNAR AO INÍCIO
+            // =================================================
+
+            IrInicio();
+        }
+        catch (Exception ex)
+        {
+            Erro =
+                $"Erro ao gerar PDF ou limpar os dados: {ex.Message}";
+        }
+        finally
+        {
+            GerandoPdf = false;
+        }
+
+    }
+
+    // =========================================================
+    // LIMPAR DADOS TEMPORÁRIOS AO SAIR DA PÁGINA
+    // =========================================================
+
+    public void Dispose()
+    {
+        // Limpar fertilizantes carregados
+        Fertilizantes.Clear();
+
+        // Limpar todas as formulações
+        foreach (var teste in Testes)
+        {
+            teste.FertilizantesSelecionados.Clear();
+            teste.Entrada.Fertilizantes.Clear();
+            teste.Resultado = null;
+        }
+
+        Testes.Clear();
+
+        // Limpar recomendação
+        Recomendacao = null;
+
+        // Limpar mensagens
+        Erro = "";
+        Aviso = "";
+
+        // Resetar estados
+        Carregando = true;
+        Calculando = false;
+        GerandoPdf = false;
+    }
+}

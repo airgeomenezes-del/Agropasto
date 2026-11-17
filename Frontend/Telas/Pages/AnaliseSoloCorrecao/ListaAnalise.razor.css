@@ -1,0 +1,289 @@
+﻿.pagina-lista {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 25px;
+}
+
+
+/* ================================
+   CABEÇALHO
+   ================================ */
+
+.cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+    .cabecalho h2 {
+        margin: 0;
+        color: #285943;
+        font-size: 28px;
+    }
+
+    .cabecalho p {
+        margin-top: 6px;
+        color: #777;
+        font-size: 14px;
+    }
+
+
+/* ================================
+   BOTÃO NOVA ANÁLISE
+   ================================ */
+
+.btn-nova {
+    border: none;
+    background: #2e7d32;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+    .btn-nova:hover {
+        background: #256628;
+        transform: translateY(-1px);
+    }
+
+
+/* ================================
+   LISTA
+   ================================ */
+
+.lista-clientes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+
+/* ================================
+   CARD DO CLIENTE
+   ================================ */
+
+.cliente-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+    border: 1px solid #e7ece8;
+    transition: 0.2s;
+}
+
+    .cliente-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10);
+        border-color: #cbdccf;
+    }
+
+
+/* ================================
+   INFORMAÇÕES
+   ================================ */
+
+.cliente-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+}
+
+.cliente-icone {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #edf6ee;
+    border-radius: 50%;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.cliente-info h3 {
+    margin: 0;
+    color: #285943;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.cliente-info p {
+    margin: 5px 0 0;
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* ================================
+   AÇÕES
+   ================================ */
+
+.cliente-acoes {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-left: 20px;
+}
+
+    .cliente-acoes button {
+        border: none;
+        height: 36px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: 0.2s;
+    }
+
+
+/* VER */
+
+.btn-ver {
+    background: #2e7d32;
+    color: white;
+    padding: 0 14px;
+    font-weight: 600;
+}
+
+    .btn-ver:hover {
+        background: #256628;
+    }
+
+
+/* EDITAR */
+
+.btn-editar {
+    width: 38px;
+    background: #f0ad4e;
+    color: white;
+}
+
+    .btn-editar:hover {
+        background: #dc952e;
+    }
+
+
+/* EXCLUIR */
+
+.btn-excluir {
+    width: 38px;
+    background: #d9534f;
+    color: white;
+}
+
+    .btn-excluir:hover {
+        background: #c9302c;
+    }
+
+
+/* ================================
+   CARREGANDO
+   ================================ */
+
+.loading {
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #777;
+}
+
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 4px solid #dce8de;
+    border-top-color: #2e7d32;
+    border-radius: 50%;
+    animation: girar 0.8s linear infinite;
+    margin-bottom: 15px;
+}
+
+@keyframes girar {
+
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ================================
+   SEM DADOS
+   ================================ */
+
+.sem-dados {
+    background: white;
+    text-align: center;
+    padding: 60px 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+}
+
+.icone-vazio {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+.sem-dados h3 {
+    color: #285943;
+    margin-bottom: 8px;
+}
+
+.sem-dados p {
+    color: #777;
+    margin-bottom: 22px;
+}
+
+
+/* ================================
+   RESPONSIVO
+   ================================ */
+
+@media (max-width: 700px) {
+
+    .pagina-lista {
+        padding: 15px;
+    }
+
+    .cabecalho {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .btn-nova {
+        width: 100%;
+    }
+
+    .cliente-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+
+    .cliente-acoes {
+        margin-left: 0;
+        width: 100%;
+    }
+
+        .cliente-acoes button {
+            flex: 1;
+        }
+
+    .btn-editar,
+    .btn-excluir {
+        width: auto;
+    }
+}

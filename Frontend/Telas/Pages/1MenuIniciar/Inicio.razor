@@ -1,0 +1,154 @@
+﻿@page "/Inicio"
+@using Agropasto.Services
+@inject NavigationManager Navigation
+@inject NavigationManager Navigation
+@inject SessionService SessionService
+
+<div class="inicio-page">
+
+    <div class="conteudo">
+
+
+        <div class="cards-container">
+
+            <!-- ANÁLISE DE SOLO -->
+            <div class="card">
+
+                <div class="card-icon">
+                    <span>+</span>
+                </div>
+
+                <div class="card-content">
+
+                    <h2>Inserir Análise de Solo</h2>
+
+                    <p>
+                        Interpretação de análise de solo e correção
+                    </p>
+
+                    <div class="card-bottom">
+
+                        <span class="tag">
+                            Laudo · pH · MO · CTC
+                        </span>
+
+                        <a href="javascript:void(0)" class="acessar" @onclick="irpagina">
+                            Acessar <span>→</span>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+           
+            <!-- CÁLCULO ADUBAÇÃO GERAL -->
+            <div class="card">
+
+                <div class="card-icon">
+                    <span>+</span>
+                </div>
+
+                <div class="card-content">
+
+                    <h2>Fazer Meu Protocolo de Adubação</h2>
+
+                    <p>
+                        Cálculo Adubação
+                    </p>
+
+                    <div class="card-bottom">
+
+                        <span class="tag">
+                            IAC · Embrapa · kg/ha
+                        </span>
+
+                        <a href="javascript:void(0)" class="acessar" @onclick="irpagina4">
+                            Acessar <span>→</span>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- CÁLCULO DE CORREÇÃO V% -->
+            <div class="card">
+
+                <div class="card-icon">
+                    <span>+</span>
+                </div>
+
+                <div class="card-content">
+
+                    <h2>Consultar Mapas</h2>
+
+                    <p>
+                        Em Desenvolvimento
+                    </p>
+
+                    <div class="card-bottom">
+
+                        <span class="tag">
+                            Área · Perímetro · Coordenadas xlx
+                        </span>
+
+                        <a href="javascript:void(0)" class="acessar" @onclick="irpagina3">
+                            Acessar <span>→</span>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+
+<!-- BOTÃO DE AJUDA -->
+<button class="botao-ajuda" title="Ajuda">
+    ?
+</button>
+
+
+@code {
+    private void irpagina()
+    {
+        Navigation.NavigateTo("/Analises");
+    }
+    
+
+    private void irpagina3()
+    {
+        Navigation.NavigateTo("/NDVI");
+    }
+
+    private void irpagina4()
+    {
+        Navigation.NavigateTo("/SimplexGeral");
+    }
+    //Protege pagina
+    protected override async Task OnInitializedAsync()
+    {
+        var logado = await SessionService.VerificarSessao();
+
+        if (!logado)
+        {
+            Navigation.NavigateTo("/CorrecaoSolo");
+            return;
+        }
+    }
+}

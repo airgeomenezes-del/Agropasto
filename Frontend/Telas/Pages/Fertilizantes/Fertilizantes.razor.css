@@ -1,0 +1,720 @@
+﻿/* ============================================================
+   PÁGINA
+   ============================================================ */
+
+.fertilizantes-page {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 30px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* ============================================================
+   CABEÇALHO
+   ============================================================ */
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.header-info {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.header-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8f5e9;
+    font-size: 28px;
+}
+
+.header-info h1 {
+    margin: 0;
+    color: #1b4332;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.header-info p {
+    margin: 6px 0 0;
+    color: #6b7280;
+    font-size: 15px;
+}
+
+
+/* ============================================================
+   BOTÃO NOVO
+   ============================================================ */
+
+.btn-nova {
+    border: none;
+    border-radius: 10px;
+    background: #2e7d32;
+    color: white;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .btn-nova:hover {
+        background: #256b2a;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 14px rgba(46, 125, 50, 0.2);
+    }
+
+.btn-icon {
+    font-size: 22px;
+    line-height: 15px;
+}
+
+
+/* ============================================================
+   CADASTRO
+   ============================================================ */
+
+.cadastro-container {
+    background: white;
+    border: 1px solid #dce8df;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+.cadastro-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+    .cadastro-header h2 {
+        margin: 0;
+        color: #1b4332;
+        font-size: 21px;
+    }
+
+    .cadastro-header p {
+        margin: 6px 0 0;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+.btn-fechar {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 9px;
+    background: #f3f4f6;
+    color: #555;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+    .btn-fechar:hover {
+        background: #e5e7eb;
+        color: #222;
+    }
+
+
+/* ============================================================
+   FORMULÁRIO
+   ============================================================ */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.campo-produto {
+    grid-column: span 2;
+}
+
+.form-group label {
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 44px;
+    padding: 0 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    outline: none;
+    background: #fff;
+    color: #1f2937;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .form-input:focus {
+        border-color: #43a047;
+        box-shadow: 0 0 0 3px rgba(67, 160, 71, 0.12);
+    }
+
+    .form-input::placeholder {
+        color: #9ca3af;
+    }
+
+
+/* ============================================================
+   PREÇO
+   ============================================================ */
+
+.input-com-prefixo {
+    position: relative;
+}
+
+    .input-com-prefixo > span {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b7280;
+        font-size: 13px;
+        font-weight: 600;
+        z-index: 1;
+    }
+
+    .input-com-prefixo .form-input {
+        padding-left: 38px;
+    }
+
+
+/* ============================================================
+   AÇÕES FORMULÁRIO
+   ============================================================ */
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #edf1ee;
+}
+
+.btn-cancelar,
+.btn-salvar {
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: 0.2s;
+}
+
+.btn-cancelar {
+    border: 1px solid #d1d5db;
+    background: white;
+    color: #4b5563;
+}
+
+    .btn-cancelar:hover {
+        background: #f9fafb;
+    }
+
+.btn-salvar {
+    border: none;
+    background: #2e7d32;
+    color: white;
+}
+
+    .btn-salvar:hover {
+        background: #256b2a;
+    }
+
+    .btn-cancelar:disabled,
+    .btn-salvar:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+
+/* ============================================================
+   RESUMO
+   ============================================================ */
+
+.resumo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.resumo-item {
+    background: white;
+    border: 1px solid #e3ebe5;
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.resumo-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #e8f5e9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+    .resumo-icon.sistema {
+        background: #eef2ff;
+    }
+
+    .resumo-icon.usuario {
+        background: #fff7ed;
+    }
+
+.resumo-item strong {
+    display: block;
+    color: #1f2937;
+    font-size: 21px;
+}
+
+.resumo-item span {
+    display: block;
+    margin-top: 2px;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+
+/* ============================================================
+   GRID
+   ============================================================ */
+
+.fertilizantes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+
+/* ============================================================
+   CARD
+   ============================================================ */
+
+.fertilizante-card {
+    background: white;
+    border: 1px solid #e0e8e2;
+    border-radius: 16px;
+    padding: 21px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+    .fertilizante-card:hover {
+        transform: translateY(-2px);
+        border-color: #b9d6bd;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.07);
+    }
+
+
+/* ============================================================
+   TOPO CARD
+   ============================================================ */
+
+.card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.produto-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.produto-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #e8f5e9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.produto-info h3 {
+    margin: 0 0 6px;
+    color: #1f2937;
+    font-size: 17px;
+    font-weight: 700;
+    word-break: break-word;
+}
+
+
+/* ============================================================
+   AÇÕES DO CARD
+   ============================================================ */
+
+.card-acoes {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+
+/* ============================================================
+   PREÇO
+   ============================================================ */
+
+.preco {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+    .preco span {
+        display: block;
+        color: #9ca3af;
+        font-size: 10px;
+        margin-bottom: 2px;
+    }
+
+    .preco strong {
+        color: #2e7d32;
+        font-size: 17px;
+    }
+
+
+/* ============================================================
+   BOTÃO EXCLUIR
+   ============================================================ */
+
+.btn-excluir {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #f0d1d1;
+    border-radius: 9px;
+    background: #fff7f7;
+    color: #c62828;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+    .btn-excluir:hover {
+        background: #ffebee;
+        border-color: #e5a5a5;
+        transform: translateY(-1px);
+    }
+
+
+/* ============================================================
+   BADGES
+   ============================================================ */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+    .badge.usuario {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .badge.sistema {
+        background: #eef2ff;
+        color: #4f46e5;
+    }
+
+
+/* ============================================================
+   NUTRIENTES
+   ============================================================ */
+
+.nutrientes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    padding-top: 17px;
+    border-top: 1px solid #edf1ee;
+}
+
+.nutriente {
+    background: #f8faf8;
+    border-radius: 10px;
+    padding: 10px 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+}
+
+.nutriente-sigla {
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: #dceddf;
+    color: #286b31;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.nutriente small {
+    display: block;
+    color: #6b7280;
+    font-size: 10px;
+    margin-bottom: 2px;
+}
+
+.nutriente strong {
+    display: block;
+    color: #1f2937;
+    font-size: 13px;
+}
+
+
+/* ============================================================
+   LOADING
+   ============================================================ */
+
+.loading-container {
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+}
+
+.spinner {
+    width: 38px;
+    height: 38px;
+    border: 4px solid #e5e7eb;
+    border-top-color: #2e7d32;
+    border-radius: 50%;
+    animation: girar 0.8s linear infinite;
+    margin-bottom: 14px;
+}
+
+@keyframes girar {
+
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.loading-container p {
+    margin: 0;
+    font-size: 14px;
+}
+
+
+/* ============================================================
+   MINI SPINNER
+   ============================================================ */
+
+.mini-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: girar 0.7s linear infinite;
+}
+
+
+/* ============================================================
+   ESTADO VAZIO
+   ============================================================ */
+
+.empty-state {
+    background: white;
+    border: 1px dashed #cddbd0;
+    border-radius: 16px;
+    min-height: 300px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.empty-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 18px;
+    background: #e8f5e9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.empty-state h2 {
+    margin: 0 0 7px;
+    color: #1f2937;
+    font-size: 19px;
+}
+
+.empty-state p {
+    margin: 0 0 20px;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.btn-nova-empty {
+    border: none;
+    border-radius: 9px;
+    background: #2e7d32;
+    color: white;
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+    .btn-nova-empty:hover {
+        background: #256b2a;
+    }
+
+
+/* ============================================================
+   RESPONSIVO
+   ============================================================ */
+
+@media (max-width: 1000px) {
+
+    .fertilizantes-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .campo-produto {
+        grid-column: span 2;
+    }
+}
+
+
+@media (max-width: 700px) {
+
+    .fertilizantes-page {
+        padding: 20px 15px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .btn-nova {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .resumo {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .campo-produto {
+        grid-column: span 1;
+    }
+
+    .nutrientes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+@media (max-width: 500px) {
+
+    .cadastro-container {
+        padding: 18px;
+    }
+
+    .card-top {
+        flex-direction: column;
+    }
+
+    .card-acoes {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .preco {
+        text-align: left;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .btn-cancelar,
+    .btn-salvar {
+        width: 100%;
+    }
+}

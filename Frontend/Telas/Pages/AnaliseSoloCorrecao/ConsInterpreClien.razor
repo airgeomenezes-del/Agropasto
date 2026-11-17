@@ -1,0 +1,21 @@
+﻿@using Agropasto.Services
+
+@inject NavigationManager Navigation
+@inject SessionService SessionService
+
+
+<h3>ConsInterpreClien</h3>
+
+@code {
+    //proteger pagina
+    protected override async Task OnInitializedAsync()
+    {
+        var logado = await SessionService.VerificarSessao();
+
+        if (!logado)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+    }
+}

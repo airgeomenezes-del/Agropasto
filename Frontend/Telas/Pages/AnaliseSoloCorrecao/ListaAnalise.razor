@@ -1,0 +1,317 @@
+﻿@page "/ListaAnalises"
+
+@using System.Net.Http.Json
+@using System.Net.Http.Headers
+@using Agropasto.Caches
+@using Agropasto.Services
+
+@inject HttpClient Http
+@inject AuthState AuthState
+@inject SessionService SessionService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<div class="pagina-lista">
+
+    <div class="cabecalho">
+
+        <div>
+            <h2>Análises</h2>
+
+            
+        </div>
+
+        <button class="btn-nova"
+                @onclick="NovaAnalise">
+             Nova análise
+        </button>
+
+    </div>
+
+
+    @if (carregando)
+    {
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Carregando análises...</p>
+        </div>
+    }
+    else if (analises.Count == 0)
+    {
+        <div class="sem-dados">
+
+            <div class="icone-vazio">
+                📋
+            </div>
+
+            <h3>Nenhuma análise cadastrada</h3>
+
+            <p>
+                Você ainda não possui análises de solo cadastradas.
+            </p>
+
+            <button class="btn-nova"
+                    @onclick="NovaAnalise">
+                Criar primeira análise
+            </button>
+
+        </div>
+    }
+    else
+    {
+        <div class="lista-clientes">
+
+            @foreach (var analise in analises)
+            {
+                <div class="cliente-card">
+
+                    <div class="cliente-info">
+
+                        
+
+                        <div>
+
+                            <h3>
+                                @(string.IsNullOrWhiteSpace(analise.cliente)
+                                                        ? "Cliente não informado"
+                                                        : analise.cliente)
+                    </h3>
+
+                            <p>
+                        @if (!string.IsNullOrWhiteSpace(analise.Propriedade))
+                                {
+                                    <span>
+                                        @analise.Propriedade
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>
+                                        Propriedade não informada
+                                    </span>
+                                }
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="cliente-acoes">
+
+                        
+
+                        <button class="btn-editar"
+                                title="Ver análise"
+                                @onclick="() => VerAnalise(analise.id)">
+                            ✏️
+                        </button>
+
+
+                        <button class="btn-excluir"
+                                title="Excluir análise"
+                                @onclick="() => Excluir(analise.id)">
+                            🗑️
+                        </button>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>
+
+
+@code {
+
+    private List<AnaliseQuimica> analises =
+        new();
+
+    private bool carregando = true;
+
+
+    // =========================================
+    // INICIALIZAÇÃO
+    // =========================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        var logado =
+            await SessionService.VerificarSessao();
+
+        if (!logado)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        await BuscarAnalises();
+    }
+
+
+    // =========================================
+    // BUSCAR
+    // =========================================
+
+    private async Task BuscarAnalises()
+    {
+        try
+        {
+            carregando = true;
+
+            if (string.IsNullOrWhiteSpace(
+                AuthState.AccessToken))
+            {
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+
+            var request =
+                new HttpRequestMessage(
+                    HttpMethod.Get,
+                    "api/receberAnalise");
+
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    AuthState.AccessToken);
+
+
+            var resposta =
+                await Http.SendAsync(request);
+
+
+            if (resposta.StatusCode ==
+                System.Net.HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+
+                Navigation.NavigateTo("/");
+
+                return;
+            }
+
+
+            resposta.EnsureSuccessStatusCode();
+
+
+            analises =
+                await resposta.Content
+                    .ReadFromJsonAsync<
+                        List<AnaliseQuimica>>()
+                ?? new List<AnaliseQuimica>();
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                $"❌ Erro ao buscar análises:\n{ex.Message}");
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+
+    // =========================================
+    // ABRIR ANÁLISE
+    // =========================================
+
+    private void VerAnalise(int id)
+    {
+        Navigation.NavigateTo(
+            $"/AnaliseDetalhes/{id}");
+    }
+
+
+    // =========================================
+    // EXCLUIR
+    // =========================================
+
+    private async Task Excluir(int id)
+    {
+        bool confirmar =
+            await JS.InvokeAsync<bool>(
+                "confirm",
+                "Deseja realmente excluir esta análise?");
+
+
+        if (!confirmar)
+            return;
+
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(
+                AuthState.AccessToken))
+            {
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+
+            var request =
+                new HttpRequestMessage(
+                    HttpMethod.Delete,
+                    $"api/receberAnalise/{id}");
+
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    AuthState.AccessToken);
+
+
+            var resposta =
+                await Http.SendAsync(request);
+
+
+            if (resposta.IsSuccessStatusCode)
+            {
+                analises.RemoveAll(
+                    x => x.id == id);
+
+
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    "✅ Análise excluída com sucesso!");
+            }
+            else if (
+                resposta.StatusCode ==
+                System.Net.HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+
+                Navigation.NavigateTo("/");
+            }
+            else
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    "❌ Não foi possível excluir a análise.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                $"❌ Erro ao excluir:\n{ex.Message}");
+        }
+    }
+
+
+    // =========================================
+    // NOVA ANÁLISE
+    // =========================================
+
+    private void NovaAnalise()
+    {
+        Navigation.NavigateTo("/Analises");
+    }
+}

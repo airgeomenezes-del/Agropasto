@@ -1,0 +1,626 @@
+﻿/* =========================================================
+   CORREÇÃO DO SOLO
+   CSS ISOLADO DA PÁGINA
+   ========================================================= */
+
+.correcao-container {
+    min-height: 100vh;
+    padding: 32px 24px 50px;
+    background: linear-gradient( 180deg, #f2f7f3 0%, #f7f9f7 45%, #ffffff 100% );
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   CARD PRINCIPAL
+   ========================================================= */
+
+.correcao-card {
+    width: min(1180px, 100%);
+    background: #ffffff;
+    border: 1px solid #e0e8e1;
+    border-radius: 18px;
+    padding: 34px;
+    box-shadow: 0 5px 20px rgba(30, 70, 40, 0.06);
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   CABEÇALHO
+   ========================================================= */
+
+.cabecalho {
+    position: relative;
+    margin-bottom: 28px;
+    padding: 0 0 22px 16px;
+    border-bottom: 1px solid #e5ebe6;
+}
+
+    .cabecalho::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 2px;
+        bottom: 22px;
+        width: 4px;
+        background: #3e8a50;
+        border-radius: 8px;
+    }
+
+    .cabecalho h2 {
+        margin: 0;
+        color: #234f30;
+        font-size: 29px;
+        font-weight: 750;
+        letter-spacing: -0.5px;
+    }
+
+    .cabecalho p {
+        margin: 8px 0 0;
+        color: #718077;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+
+/* =========================================================
+   GRID DO FORMULÁRIO
+   ========================================================= */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 24px;
+}
+
+
+/* =========================================================
+   CAMPOS
+   ========================================================= */
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.campo-completo {
+    grid-column: 1 / -1;
+}
+
+.campo label {
+    color: #344238;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   INPUTS E SELECTS
+   ========================================================= */
+
+.campo input,
+.campo select {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    background: #ffffff;
+    border: 1px solid #d4dfd7;
+    border-radius: 10px;
+    color: #26342b;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+    .campo input:hover,
+    .campo select:hover {
+        border-color: #9db9a5;
+    }
+
+    .campo input:focus,
+    .campo select:focus {
+        border-color: #37804a;
+        background: #fbfefb;
+        box-shadow: 0 0 0 3px rgba(55, 128, 74, 0.11);
+    }
+
+.campo select {
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   ANÁLISE DE SOLO
+   ========================================================= */
+
+.analise-info {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px 14px;
+    margin-top: 18px;
+    padding: 16px 18px 16px 20px;
+    background: linear-gradient( 135deg, #f0f8f2, #f7fbf7 );
+    border: 1px solid #d8e7da;
+    border-radius: 12px;
+    color: #59675d;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+    .analise-info::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: #3d8950;
+        border-radius: 12px 0 0 12px;
+    }
+
+    .analise-info strong {
+        color: #246137;
+        font-size: 14px;
+        font-weight: 750;
+    }
+
+    .analise-info span {
+        color: #647067;
+    }
+
+
+/* =========================================================
+   AVISO
+   ========================================================= */
+
+.aviso {
+    margin-top: 2px;
+    color: #866d25;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   BOTÃO CALCULAR
+   ========================================================= */
+
+.btn-calcular {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 30px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient( 135deg, #3c8b4e, #2d713e );
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+    .btn-calcular:hover:not(:disabled) {
+        background: linear-gradient( 135deg, #347d45, #275f35 );
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(45, 113, 62, 0.22);
+    }
+
+    .btn-calcular:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+    .btn-calcular:disabled {
+        background: #a2b7a8;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+
+/* =========================================================
+   MENSAGEM DE SUCESSO / INFORMAÇÃO
+   ========================================================= */
+
+.mensagem {
+    margin-top: 20px;
+    padding: 14px 17px;
+    background: #f0f8f2;
+    border: 1px solid #d0e4d4;
+    border-left: 4px solid #3d8950;
+    border-radius: 10px;
+    color: #355540;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+
+/* =========================================================
+   ERRO
+   ========================================================= */
+
+.erro {
+    margin-bottom: 20px;
+    padding: 16px 18px;
+    background: #fff3f2;
+    border: 1px solid #efcecc;
+    border-left: 4px solid #d9534f;
+    border-radius: 10px;
+    color: #a33d39;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   RESULTADO
+   ========================================================= */
+
+.resultado {
+    margin-top: 30px;
+    padding: 26px;
+    background: linear-gradient( 135deg, #f2f8f3, #f8fbf8 );
+    border: 1px solid #d5e5d8;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(30, 80, 45, 0.04);
+}
+
+    .resultado h3 {
+        position: relative;
+        margin: 0 0 20px;
+        padding-left: 13px;
+        color: #285d35;
+        font-size: 21px;
+        font-weight: 750;
+    }
+
+        .resultado h3::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            bottom: 2px;
+            width: 4px;
+            background: #438b51;
+            border-radius: 8px;
+        }
+
+
+/* =========================================================
+   GRID DOS RESULTADOS
+   ========================================================= */
+
+.resultado-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+
+    /* =========================================================
+   CARDS DOS RESULTADOS
+   ========================================================= */
+
+    .resultado-grid > div {
+        position: relative;
+        min-height: 125px;
+        padding: 20px;
+        background: #ffffff;
+        border: 1px solid #dce7de;
+        border-radius: 13px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        box-sizing: border-box;
+        overflow: hidden;
+        box-shadow: 0 3px 10px rgba(30, 70, 40, 0.035);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+        .resultado-grid > div::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #dcebdd;
+        }
+
+        .resultado-grid > div:hover {
+            transform: translateY(-3px);
+            border-color: #c7dbcb;
+            box-shadow: 0 8px 18px rgba(30, 80, 45, 0.08);
+        }
+
+            .resultado-grid > div:hover::before {
+                background: #448b52;
+            }
+
+
+    /* =========================================================
+   TEXTO DOS RESULTADOS
+   ========================================================= */
+
+    .resultado-grid span {
+        display: block;
+        margin-bottom: 9px;
+        color: #6e7a71;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .resultado-grid strong {
+        color: #276438;
+        font-size: 24px;
+        font-weight: 750;
+        line-height: 1.2;
+        letter-spacing: -0.3px;
+    }
+
+
+    /* =========================================================
+   RESULTADO - DESTAQUE CALAGEM
+   ========================================================= */
+
+    .resultado-grid > div:nth-child(2) strong {
+        color: #2c713e;
+    }
+
+
+    /* =========================================================
+   RESULTADO - GESSAGEM
+   ========================================================= */
+
+    .resultado-grid > div:nth-child(3) strong {
+        color: #3a6946;
+    }
+
+
+/* =========================================================
+   RESPONSIVIDADE - TABLET
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    .correcao-container {
+        padding: 25px 20px 40px;
+    }
+
+    .correcao-card {
+        padding: 28px;
+    }
+
+    .resultado-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+        .resultado-grid > div {
+            padding: 17px;
+        }
+
+        .resultado-grid strong {
+            font-size: 21px;
+        }
+}
+
+
+/* =========================================================
+   TABLET PEQUENO
+   ========================================================= */
+
+@media (max-width: 760px) {
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .campo-completo {
+        grid-column: auto;
+    }
+
+    .resultado-grid {
+        grid-template-columns: 1fr;
+    }
+
+        .resultado-grid > div {
+            min-height: 105px;
+        }
+}
+
+
+/* =========================================================
+   CELULAR
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .correcao-container {
+        padding: 12px 10px 30px;
+    }
+
+    .correcao-card {
+        padding: 19px;
+        border-radius: 15px;
+    }
+
+
+    /* -----------------------------------------------------
+       CABEÇALHO
+       ----------------------------------------------------- */
+
+    .cabecalho {
+        margin-bottom: 22px;
+        padding-bottom: 18px;
+        padding-left: 13px;
+    }
+
+        .cabecalho::before {
+            bottom: 18px;
+        }
+
+        .cabecalho h2 {
+            font-size: 23px;
+            line-height: 1.2;
+        }
+
+        .cabecalho p {
+            font-size: 13px;
+        }
+
+
+    /* -----------------------------------------------------
+       FORMULÁRIO
+       ----------------------------------------------------- */
+
+    .form-grid {
+        gap: 17px;
+        margin-top: 20px;
+    }
+
+    .campo label {
+        font-size: 12.5px;
+    }
+
+    .campo input,
+    .campo select {
+        height: 47px;
+        font-size: 14px;
+    }
+
+
+    /* -----------------------------------------------------
+       ANÁLISE SELECIONADA
+       ----------------------------------------------------- */
+
+    .analise-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        padding: 15px 16px 15px 18px;
+    }
+
+
+    /* -----------------------------------------------------
+       BOTÃO
+       ----------------------------------------------------- */
+
+    .btn-calcular {
+        min-height: 50px;
+        margin-top: 25px;
+        font-size: 13.5px;
+    }
+
+
+    /* -----------------------------------------------------
+       MENSAGEM
+       ----------------------------------------------------- */
+
+    .mensagem,
+    .erro {
+        font-size: 12.5px;
+    }
+
+
+    /* -----------------------------------------------------
+       RESULTADO
+       ----------------------------------------------------- */
+
+    .resultado {
+        margin-top: 25px;
+        padding: 19px;
+        border-radius: 14px;
+    }
+
+        .resultado h3 {
+            font-size: 19px;
+            margin-bottom: 17px;
+        }
+
+    .resultado-grid {
+        gap: 12px;
+    }
+
+        .resultado-grid > div {
+            min-height: 100px;
+            padding: 17px;
+        }
+
+        .resultado-grid span {
+            font-size: 11.5px;
+        }
+
+        .resultado-grid strong {
+            font-size: 21px;
+        }
+}
+
+
+/* =========================================================
+   CELULAR MUITO PEQUENO
+   ========================================================= */
+
+@media (max-width: 380px) {
+
+    .correcao-container {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .correcao-card {
+        padding: 16px;
+    }
+
+    .cabecalho h2 {
+        font-size: 21px;
+    }
+
+    .resultado {
+        padding: 16px;
+    }
+
+    .resultado-grid strong {
+        font-size: 20px;
+    }
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE
+   ========================================================= */
+
+.btn-calcular:focus-visible,
+.campo input:focus-visible,
+.campo select:focus-visible {
+    outline: 3px solid rgba(60, 139, 78, 0.20);
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
+   REDUÇÃO DE MOVIMENTO
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .btn-calcular,
+    .resultado-grid > div,
+    .campo input,
+    .campo select {
+        transition: none;
+    }
+}

@@ -1,0 +1,476 @@
+﻿@page "/AnaliseDetalhes/{Id:int}"
+
+@using System.Net.Http.Json
+@using System.Net.Http.Headers
+@using Agropasto.Caches
+@using Agropasto.Services
+
+@inject HttpClient Http
+@inject AuthState AuthState
+@inject SessionService SessionService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<div class="pagina-detalhes">
+
+    @if (carregando)
+    {
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Carregando análise...</p>
+        </div>
+    }
+    else if (analise == null)
+    {
+        <div class="sem-dados">
+            <h3>Análise não encontrada</h3>
+
+            <button class="btn-voltar" @onclick="Voltar">
+               Voltar
+            </button>
+        </div>
+    }
+    else
+    {
+        <!-- CABEÇALHO -->
+
+        <div class="cabecalho-detalhes">
+
+            <button class="btn-voltar" @onclick="Voltar">
+               Voltar
+            </button>
+
+            <div class="titulo">
+                <h2>@analise.cliente</h2>
+                <p>@analise.Propriedade</p>
+            </div>
+
+            <div class="acoes-topo">
+
+                <button class="btn-editar" @onclick="Editar">
+                    ✏️ Editar
+                </button>
+
+                <button class="btn-excluir" @onclick="Excluir">
+                    🗑️ Excluir
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- IDENTIFICAÇÃO -->
+
+        <div class="secao">
+
+            <h3>Identificação</h3>
+
+            <div class="grid-dados">
+
+                <div class="campo">
+                    <span>Cliente</span>
+                    <strong>@analise.cliente</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Propriedade</span>
+                    <strong>@analise.Propriedade</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Área (ha)</span>
+                    <strong>@Formatar(analise.area) ha</strong>
+                </div>
+
+                <div class="campo">
+                    <span>ID da análise</span>
+                    <strong>@analise.id</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- pH E MATÉRIA ORGÂNICA -->
+
+        <div class="secao">
+
+            <h3>pH e Matéria Orgânica</h3>
+
+            <div class="grid-dados">
+
+                <div class="campo">
+                    <span>pH em água</span>
+                    <strong>@Formatar(analise.pHAgua)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>pH em CaCl₂</span>
+                    <strong>@Formatar(analise.pHCaCl2)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Matéria Orgânica (g/kg)</span>
+                    <strong>@Formatar(analise.MO)</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FÓSFORO E POTÁSSIO -->
+
+        <div class="secao">
+
+            <h3>Fósforo e Potássio</h3>
+
+            <div class="grid-dados">
+
+                <div class="campo">
+                    <span>Fósforo Mehlich (mg/dm³)</span>
+                    <strong>@Formatar(analise.PMehlich)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Fósforo Resina (mg/dm³)</span>
+                    <strong>@Formatar(analise.PResina)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Potássio (cmolc/dm³)</span>
+                    <strong>@Formatar(analise.K)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Enxofre (mg/dm³)</span>
+                    <strong>@Formatar(analise.S)</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- BASES -->
+
+        <div class="secao">
+
+            <h3>Bases</h3>
+
+            <div class="grid-dados">
+
+                <div class="campo">
+                    <span>Cálcio - Ca (cmolc/dm³)</span>
+                    <strong>@Formatar(analise.Ca)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Magnésio - Mg (cmolc/dm³)</span>
+                    <strong>@Formatar(analise.Mg)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Sódio - Na (cmolc/dm³)</span>
+                    <strong>@Formatar(analise.Na)</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACIDEZ -->
+
+        <div class="secao">
+
+            <h3>Acidez</h3>
+
+            <div class="grid-dados">
+
+                <div class="campo">
+                    <span>Alumínio - Al (cmolc/dm³)</span>
+                    <strong>@Formatar(analise.Al)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>H + Al (cmolc/dm³)</span>
+                    <strong>@Formatar(analise.HAl)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Enxofre - S-SO₄²⁻ (mg/dm³)</span>
+                    <strong>@Formatar(analise.SSO4)</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- MICRONUTRIENTES -->
+
+        <div class="secao">
+
+            <h3>Micronutrientes</h3>
+
+            <div class="grid-dados">
+
+                <div class="campo">
+                    <span>Boro - B (mg/dm³)</span>
+                    <strong>@Formatar(analise.B)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Cobre - Cu (mg/dm³)</span>
+                    <strong>@Formatar(analise.Cu)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Ferro - Fe (mg/dm³)</span>
+                    <strong>@Formatar(analise.Fe)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Manganês - Mn (mg/dm³)</span>
+                    <strong>@Formatar(analise.Mn)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Zinco - Zn (mg/dm³)</span>
+                    <strong>@Formatar(analise.Zn)</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- TEXTURA DO SOLO -->
+
+        <div class="secao">
+
+            <h3>Textura do Solo</h3>
+
+            <div class="grid-dados">
+
+                <div class="campo">
+                    <span>Areia (g/kg)</span>
+                    <strong>@Formatar(analise.Areia)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Silte (g/kg)</span>
+                    <strong>@Formatar(analise.Silte)</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Argila (g/kg)</span>
+                    <strong>@Formatar(analise.Argila)</strong>
+                </div>
+
+            </div>
+
+        </div>
+                
+    }
+
+</div>
+
+
+@code {
+
+    [Parameter]
+    public int Id { get; set; }
+
+    private AnaliseQuimica? analise;
+
+    private bool carregando = true;
+
+
+    // =========================================
+    // INICIALIZAÇÃO
+    // =========================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        var logado =
+            await SessionService.VerificarSessao();
+
+        if (!logado)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        await BuscarAnalise();
+    }
+
+
+    // =========================================
+    // BUSCAR ANÁLISE
+    // =========================================
+
+    private async Task BuscarAnalise()
+    {
+        try
+        {
+            carregando = true;
+
+            if (string.IsNullOrWhiteSpace(AuthState.AccessToken))
+            {
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+            var request =
+                new HttpRequestMessage(
+                    HttpMethod.Get,
+                    $"api/receberAnalise/{Id}");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    AuthState.AccessToken);
+
+            var resposta =
+                await Http.SendAsync(request);
+
+            if (resposta.StatusCode ==
+                System.Net.HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+
+                Navigation.NavigateTo("/");
+
+                return;
+            }
+
+            if (resposta.StatusCode ==
+                System.Net.HttpStatusCode.NotFound)
+            {
+                analise = null;
+
+                return;
+            }
+
+            resposta.EnsureSuccessStatusCode();
+
+            analise =
+                await resposta.Content
+                    .ReadFromJsonAsync<AnaliseQuimica>();
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                $"❌ Erro ao buscar análise:\n{ex.Message}");
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+
+    // =========================================
+    // EDITAR
+    // =========================================
+
+    private void Editar()
+    {
+        Navigation.NavigateTo(
+            $"/Analises/{Id}");
+    }
+
+
+    // =========================================
+    // EXCLUIR
+    // =========================================
+
+    private async Task Excluir()
+    {
+        bool confirmar =
+            await JS.InvokeAsync<bool>(
+                "confirm",
+                "Deseja realmente excluir esta análise?");
+
+        if (!confirmar)
+            return;
+
+        try
+        {
+            var request =
+                new HttpRequestMessage(
+                    HttpMethod.Delete,
+                    $"api/receberAnalise/{Id}");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    AuthState.AccessToken);
+
+            var resposta =
+                await Http.SendAsync(request);
+
+            if (resposta.IsSuccessStatusCode)
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    "✅ Análise excluída com sucesso!");
+
+                Navigation.NavigateTo(
+                    "/ListaAnalises");
+            }
+            else if (
+                resposta.StatusCode ==
+                System.Net.HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+
+                Navigation.NavigateTo("/");
+            }
+            else
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    "❌ Não foi possível excluir a análise.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                $"❌ Erro ao excluir:\n{ex.Message}");
+        }
+    }
+
+
+    // =========================================
+    // VOLTAR
+    // =========================================
+
+    private void Voltar()
+    {
+        Navigation.NavigateTo(
+            "/ListaAnalises");
+    }
+
+
+    // =========================================
+    // FORMATAÇÃO
+    // =========================================
+
+    private string Formatar(double? valor)
+    {
+        if (!valor.HasValue)
+            return "-";
+
+        return valor.Value.ToString(
+            "0.##",
+            System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+    }
+
+}

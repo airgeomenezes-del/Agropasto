@@ -1,0 +1,979 @@
+﻿@page "/Fertilizantes"
+
+@using System.Net.Http.Json
+@using System.Net.Http.Headers
+@using Agropasto.Caches
+@using Agropasto.Services
+
+@inject HttpClient Http
+@inject AuthState AuthState
+@inject SessionService SessionService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<div class="fertilizantes-page">
+
+    <!-- CABEÇALHO -->
+    <div class="page-header">
+
+        <div class="header-info">
+
+            <div class="header-icon">
+                🌱
+            </div>
+
+            <div>
+                <h1>Fertilizantes</h1>
+
+                <p>
+                    Fertilizantes disponíveis para formulação
+                </p>
+            </div>
+
+        </div>
+
+        <button class="btn-nova"
+                @onclick="AbrirCadastro">
+
+            <span class="btn-icon"></span>
+
+            Novo fertilizante
+
+        </button>
+
+    </div>
+
+
+    <!-- ========================================================
+         FORMULÁRIO
+         ======================================================== -->
+    @if (mostrarCadastro)
+    {
+        <div class="cadastro-container">
+
+            <div class="cadastro-header">
+
+                <div>
+
+                    <h2>Novo fertilizante</h2>
+
+                    <p>
+                        Cadastre um fertilizante para utilizar nas formulações.
+                    </p>
+
+                </div>
+
+                <button class="btn-fechar"
+                        @onclick="FecharCadastro"
+                        disabled="@salvando">
+
+                    ×
+
+                </button>
+
+            </div>
+
+
+            <div class="form-grid">
+
+                <!-- PRODUTO -->
+                <div class="form-group campo-produto">
+
+                    <label>
+                        Nome do fertilizante
+                    </label>
+
+                    <input type="text"
+                           class="form-input"
+                           placeholder="Ex.: MAP 11-52-00"
+                           @bind="novoFertilizante.produto" />
+
+                </div>
+
+
+                <!-- PREÇO -->
+                <div class="form-group">
+
+                    <label>
+                        Preço (R$/kg)
+                    </label>
+
+                    <div class="input-com-prefixo">
+
+                        <span>R$</span>
+
+                        <input type="number"
+                               class="form-input"
+                               step="0.01"
+                               min="0"
+                               placeholder="0,00"
+                               @bind="novoFertilizante.preco_kg" />
+
+                    </div>
+
+                </div>
+
+
+                <!-- N -->
+                <div class="form-group">
+
+                    <label>
+                        Nitrogênio (N %)
+                    </label>
+
+                    <input type="number"
+                           class="form-input"
+                           step="0.01"
+                           min="0"
+                           placeholder="Ex.: 11"
+                           @bind="novoFertilizante.Nitrogenio" />
+
+                </div>
+
+
+                <!-- P -->
+                <div class="form-group">
+
+                    <label>
+                        Fósforo (P₂O₅ %)
+                    </label>
+
+                    <input type="number"
+                           class="form-input"
+                           step="0.01"
+                           min="0"
+                           placeholder="Ex.: 52"
+                           @bind="novoFertilizante.Fósforo" />
+
+                </div>
+
+
+                <!-- K -->
+                <div class="form-group">
+
+                    <label>
+                        Potássio (K₂O %)
+                    </label>
+
+                    <input type="number"
+                           class="form-input"
+                           step="0.01"
+                           min="0"
+                           placeholder="Ex.: 0"
+                           @bind="novoFertilizante.Potássio" />
+
+                </div>
+
+
+                <!-- S -->
+                <div class="form-group">
+
+                    <label>
+                        Enxofre (S %)
+                    </label>
+
+                    <input type="number"
+                           class="form-input"
+                           step="0.01"
+                           min="0"
+                           placeholder="Ex.: 0"
+                           @bind="novoFertilizante.Exofre" />
+
+                </div>
+
+            </div>
+
+
+            <!-- AÇÕES -->
+            <div class="form-actions">
+
+                <button class="btn-cancelar"
+                        @onclick="FecharCadastro"
+                        disabled="@salvando">
+
+                    Cancelar
+
+                </button>
+
+
+                <button class="btn-salvar"
+                        @onclick="SalvarFertilizante"
+                        disabled="@salvando">
+
+                    @if (salvando)
+                    {
+                        <span class="mini-spinner"></span>
+
+                        <span>
+                            Salvando...
+                        </span>
+                    }
+                    else
+                    {
+                        <span>✓</span>
+
+                        <span>
+                            Salvar fertilizante
+                        </span>
+                    }
+
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+
+    <!-- ========================================================
+         CARREGANDO
+         ======================================================== -->
+    @if (carregando)
+    {
+        <div class="loading-container">
+
+            <div class="spinner"></div>
+
+            <p>
+                Carregando fertilizantes...
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <!-- ====================================================
+             RESUMO
+             ==================================================== -->
+
+        <div class="resumo">
+
+            <div class="resumo-item">
+
+                <div class="resumo-icon">
+                    🧪
+                </div>
+
+                <div>
+
+                    <strong>
+                        @fertilizantes.Count
+                    </strong>
+
+                    <span>
+                        Fertilizantes
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="resumo-item">
+
+                <div class="resumo-icon sistema">
+                    ⚙️
+                </div>
+
+                <div>
+
+                    <strong>
+                        @fertilizantes.Count(x => !x.DoUsuario)
+                    </strong>
+
+                    <span>
+                        Do sistema
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="resumo-item">
+
+                <div class="resumo-icon usuario">
+                    👤
+                </div>
+
+                <div>
+
+                    <strong>
+                        @fertilizantes.Count(x => x.DoUsuario)
+                    </strong>
+
+                    <span>
+                        Meus fertilizantes
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ====================================================
+             LISTA
+             ==================================================== -->
+        @if (fertilizantes.Count == 0)
+        {
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    🌱
+                </div>
+
+                <h2>
+                    Nenhum fertilizante encontrado
+                </h2>
+
+                <p>
+                    Você ainda não possui fertilizantes cadastrados.
+                </p>
+
+                <button class="btn-nova-empty"
+                        @onclick="AbrirCadastro">
+
+                    + Cadastrar primeiro fertilizante
+
+                </button>
+
+            </div>
+        }
+        else
+        {
+            <div class="fertilizantes-grid">
+
+                @foreach (var fertilizante in fertilizantes)
+                {
+                    <div class="fertilizante-card">
+
+                        <!-- TOPO -->
+                        <div class="card-top">
+
+                            <div class="produto-info">
+
+                                <div class="produto-icon">
+                                    🧪
+                                </div>
+
+                                <div>
+
+                                    <h3>
+                                        @fertilizante.produto
+                                    </h3>
+
+
+                                    @if (fertilizante.DoUsuario)
+                                    {
+                                        <span class="badge usuario">
+                                            Usuário
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge sistema">
+                                            Sistema
+                                        </span>
+                                    }
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- PREÇO + EXCLUIR -->
+                            <div class="card-acoes">
+
+                                <div class="preco">
+
+                                    <span>
+                                        R$/kg
+                                    </span>
+
+                                    <strong>
+                                        R$ @fertilizante.preco_kg.ToString("N2")
+                                    </strong>
+
+                                </div>
+
+
+                                @if (fertilizante.DoUsuario)
+                                {
+                                    <button class="btn-excluir"
+                                            title="Excluir fertilizante"
+                                            @onclick="() => ExcluirFertilizante(fertilizante)">
+
+                                        🗑️
+
+                                    </button>
+                                }
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- NUTRIENTES -->
+                        <div class="nutrientes">
+
+                            <!-- N -->
+                            <div class="nutriente">
+
+                                <span class="nutriente-sigla">
+                                    N
+                                </span>
+
+                                <div>
+
+                                    <small>
+                                        Nitrogênio
+                                    </small>
+
+                                    <strong>
+                                        @((fertilizante.Nitrogenio * 100).ToString("N2"))%
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- P -->
+                            <div class="nutriente">
+
+                                <span class="nutriente-sigla">
+                                    P
+                                </span>
+
+                                <div>
+
+                                    <small>
+                                        Fósforo
+                                    </small>
+
+                                    <strong>
+                                        @((fertilizante.Fósforo * 100).ToString("N2"))%
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- K -->
+                            <div class="nutriente">
+
+                                <span class="nutriente-sigla">
+                                    K
+                                </span>
+
+                                <div>
+
+                                    <small>
+                                        Potássio
+                                    </small>
+
+                                    <strong>
+                                        @((fertilizante.Potássio * 100).ToString("N2"))%
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- S -->
+                            <div class="nutriente">
+
+                                <span class="nutriente-sigla">
+                                    S
+                                </span>
+
+                                <div>
+
+                                    <small>
+                                        Enxofre
+                                    </small>
+
+                                    <strong>
+                                        @((fertilizante.Exofre * 100).ToString("N2"))%
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+    }
+
+</div>
+
+
+@code {
+
+    private string Porcentagem(double a)
+    {
+        double b = a * 100;
+        string c = b.ToString("N2");
+        return c;
+    }
+
+    // ============================================================
+    // VARIÁVEIS
+    // ============================================================
+
+    private List<Fertilizante> fertilizantes =
+        new();
+
+    private Fertilizante novoFertilizante =
+        new();
+
+    private bool carregando = true;
+
+    private bool mostrarCadastro = false;
+
+    private bool salvando = false;
+
+
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        await BuscarFertilizantes();
+    }
+
+
+    // ============================================================
+    // BUSCAR
+    // ============================================================
+
+    private async Task BuscarFertilizantes()
+    {
+        try
+        {
+            carregando = true;
+
+
+            if (string.IsNullOrWhiteSpace(
+                AuthState.AccessToken))
+            {
+                Navigation.NavigateTo("/");
+
+                return;
+            }
+
+
+            var request =
+                new HttpRequestMessage(
+                    HttpMethod.Get,
+                    "api/fertilizantes");
+
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    AuthState.AccessToken);
+
+
+            var resposta =
+                await Http.SendAsync(request);
+
+
+            if (resposta.StatusCode ==
+                System.Net.HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+
+                Navigation.NavigateTo("/");
+
+                return;
+            }
+
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                var erro =
+                    await resposta.Content
+                        .ReadAsStringAsync();
+
+                await JS.InvokeVoidAsync(
+                    "console.error",
+                    $"Erro ao buscar fertilizantes: {erro}");
+
+                return;
+            }
+
+
+            var dados =
+                await resposta.Content
+                    .ReadFromJsonAsync<List<Fertilizante>>();
+
+
+            fertilizantes =
+                dados ?? new List<Fertilizante>();
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync(
+                "console.error",
+                $"Erro ao carregar fertilizantes: {ex.Message}");
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+
+    // ============================================================
+    // ABRIR CADASTRO
+    // ============================================================
+
+    private void AbrirCadastro()
+    {
+        novoFertilizante =
+            new Fertilizante();
+
+        mostrarCadastro = true;
+    }
+
+
+    // ============================================================
+    // FECHAR CADASTRO
+    // ============================================================
+
+    private void FecharCadastro()
+    {
+        if (salvando)
+            return;
+
+        mostrarCadastro = false;
+
+        novoFertilizante =
+            new Fertilizante();
+    }
+
+
+    // ============================================================
+    // SALVAR
+    // ============================================================
+
+    private async Task SalvarFertilizante()
+    {
+        if (salvando)
+            return;
+
+
+        // ============================================================
+        // VALIDAÇÃO DO NOME
+        // ============================================================
+
+        if (string.IsNullOrWhiteSpace(
+            novoFertilizante.produto))
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "Informe o nome do fertilizante.");
+
+            return;
+        }
+
+
+        // ============================================================
+        // VALIDAÇÃO DO PREÇO
+        // ============================================================
+
+        if (novoFertilizante.preco_kg < 0)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "O preço não pode ser negativo.");
+
+            return;
+        }
+
+
+        // ============================================================
+        // VALIDAÇÃO DOS NUTRIENTES
+        // ============================================================
+
+        if (novoFertilizante.Nitrogenio < 0 ||
+            novoFertilizante.Fósforo < 0 ||
+            novoFertilizante.Potássio < 0 ||
+            novoFertilizante.Exofre < 0)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "Os teores dos nutrientes não podem ser negativos.");
+
+            return;
+        }
+
+
+        // ============================================================
+        // VERIFICAÇÃO DO TOKEN
+        // ============================================================
+
+        if (string.IsNullOrWhiteSpace(
+            AuthState.AccessToken))
+        {
+            Navigation.NavigateTo("/");
+
+            return;
+        }
+
+
+        try
+        {
+            salvando = true;
+
+
+            // ========================================================
+            // CRIA CÓPIA DOS DADOS PARA ENVIO
+            // ========================================================
+
+            var fertilizanteParaEnviar =
+                new Fertilizante
+                {
+                    produto =
+                        novoFertilizante.produto.Trim(),
+
+                    // PREÇO NÃO É DIVIDIDO POR 100
+                    preco_kg =
+                        novoFertilizante.preco_kg,
+
+                    // NUTRIENTES SÃO CONVERTIDOS DE % PARA DECIMAL
+                    Nitrogenio =
+                        novoFertilizante.Nitrogenio / 100.0,
+
+                    Fósforo =
+                        novoFertilizante.Fósforo / 100.0,
+
+                    Potássio =
+                        novoFertilizante.Potássio / 100.0,
+
+                    Exofre =
+                        novoFertilizante.Exofre / 100.0
+                };
+
+
+            // ========================================================
+            // CRIA REQUISIÇÃO
+            // ========================================================
+
+            var request =
+                new HttpRequestMessage(
+                    HttpMethod.Post,
+                    "api/fertilizantes");
+
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    AuthState.AccessToken);
+
+
+            request.Content =
+                JsonContent.Create(
+                    fertilizanteParaEnviar);
+
+
+            // ========================================================
+            // ENVIA PARA O BACKEND
+            // ========================================================
+
+            var resposta =
+                await Http.SendAsync(request);
+
+
+            // ========================================================
+            // NÃO AUTORIZADO
+            // ========================================================
+
+            if (resposta.StatusCode ==
+                System.Net.HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+
+                Navigation.NavigateTo("/");
+
+                return;
+            }
+
+
+            // ========================================================
+            // ERRO
+            // ========================================================
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                var erro =
+                    await resposta.Content
+                        .ReadAsStringAsync();
+
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    $"Erro ao salvar fertilizante:\n{erro}");
+
+                return;
+            }
+
+
+            // ========================================================
+            // SUCESSO
+            // ========================================================
+
+            mostrarCadastro = false;
+
+            novoFertilizante =
+                new Fertilizante();
+
+
+            // Atualiza a lista
+            await BuscarFertilizantes();
+
+
+            await JS.InvokeVoidAsync(
+                "alert",
+                "Fertilizante cadastrado com sucesso!");
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                $"Erro ao salvar fertilizante:\n{ex.Message}");
+        }
+        finally
+        {
+            salvando = false;
+        }
+    }
+
+
+    // ============================================================
+    // EXCLUIR
+    // ============================================================
+
+    private async Task ExcluirFertilizante(
+        Fertilizante fertilizante)
+    {
+        if (fertilizante == null)
+            return;
+
+
+        var confirmar =
+            await JS.InvokeAsync<bool>(
+                "confirm",
+                $"Deseja realmente excluir o fertilizante \"{fertilizante.produto}\"?");
+
+
+        if (!confirmar)
+            return;
+
+
+        if (string.IsNullOrWhiteSpace(
+            AuthState.AccessToken))
+        {
+            Navigation.NavigateTo("/");
+
+            return;
+        }
+
+
+        try
+        {
+            var request =
+                new HttpRequestMessage(
+                    HttpMethod.Delete,
+                    $"api/fertilizantes/{fertilizante.id}");
+
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    AuthState.AccessToken);
+
+
+            var resposta =
+                await Http.SendAsync(request);
+
+
+            if (resposta.StatusCode ==
+                System.Net.HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+
+                Navigation.NavigateTo("/");
+
+                return;
+            }
+
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                var erro =
+                    await resposta.Content
+                        .ReadAsStringAsync();
+
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    $"Erro ao excluir fertilizante:\n{erro}");
+
+                return;
+            }
+
+
+            // Remove da lista imediatamente
+            fertilizantes.Remove(fertilizante);
+
+
+            await InvokeAsync(
+                StateHasChanged);
+
+
+            await JS.InvokeVoidAsync(
+                "alert",
+                "Fertilizante excluído com sucesso.");
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                $"Erro ao excluir fertilizante:\n{ex.Message}");
+        }
+    }
+
+
+    // ============================================================
+    // MODELO
+    // ============================================================
+
+    public class Fertilizante
+    {
+        public int id { get; set; }
+
+        public string produto { get; set; } = "";
+
+        public double preco_kg { get; set; }
+
+        public double Nitrogenio { get; set; }
+
+        public double Fósforo { get; set; }
+
+        public double Potássio { get; set; }
+
+        public double Exofre { get; set; }
+
+        public bool DoUsuario { get; set; }
+    }
+}

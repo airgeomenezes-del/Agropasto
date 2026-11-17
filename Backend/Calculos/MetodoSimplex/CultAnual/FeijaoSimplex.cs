@@ -1,0 +1,177 @@
+﻿
+using Agropasto.Caches;
+using Backend.Milho;
+using Backend.Services;
+
+using Agropasto.Caches;
+using Backend.Milho;
+using Backend.Services;
+using System;
+using System.Linq;
+
+namespace Backend.Feijao
+{
+    public class FormulacaoFeijaoService
+    {
+        private readonly FormulacaoService _formulacaoService;
+
+        public FormulacaoFeijaoService(
+            FormulacaoService formulacaoService)
+        {
+            _formulacaoService = formulacaoService;
+        }
+
+        public FormulacaoMilhoFaseResultado CalcularFase(
+            SimplexEntrada entrada,
+            double areaHa,
+            double populacaoPadraoHa,
+            double populacaoAtualHa)
+        {
+            if (entrada == null)
+                throw new ArgumentException(
+                    "Informe os dados da formulação.");
+
+            if (areaHa <= 0)
+                throw new ArgumentException(
+                    "A área da análise deve ser maior que zero.");
+
+            if (populacaoPadraoHa <= 0 ||
+                populacaoAtualHa <= 0)
+                throw new ArgumentException(
+                    "As populações devem ser maiores que zero.");
+
+            if (entrada.Exigencia == null)
+                throw new ArgumentException(
+                    "Informe as exigências da fase.");
+
+            if (entrada.Fertilizantes == null ||
+                entrada.Fertilizantes.Count == 0)
+                throw new ArgumentException(
+                    "Selecione os fertilizantes da fase.");
+
+            // Ajusta as exigências por hectare conforme
+            // a população atual em relação à população padrão.
+            double fatorPopulacao =
+                populacaoAtualHa / populacaoPadraoHa;
+
+            var entradaAjustada = new SimplexEntrada
+            {
+                QuantidadeMaximaMistura =
+                    entrada.QuantidadeMaximaMistura *
+                    fatorPopulacao,
+
+                Exigencia = new ExigenciaEntrada
+                {
+                    NMin = entrada.Exigencia.NMin * fatorPopulacao,
+                    NMax = entrada.Exigencia.NMax * fatorPopulacao,
+
+                    PMin = entrada.Exigencia.PMin * fatorPopulacao,
+                    PMax = entrada.Exigencia.PMax * fatorPopulacao,
+
+                    KMin = entrada.Exigencia.KMin * fatorPopulacao,
+                    KMax = entrada.Exigencia.KMax * fatorPopulacao,
+
+                    SMin = entrada.Exigencia.SMin * fatorPopulacao,
+                    SMax = entrada.Exigencia.SMax * fatorPopulacao
+                },
+
+                Fertilizantes = entrada.Fertilizantes
+                    .Select(f => new FertilizanteEntrada
+                    {
+                        Nome = f.Nome,
+                        Preco = f.Preco,
+                        N = f.N,
+                        P = f.P,
+                        K = f.K,
+                        S = f.S,
+
+                        QuantidadeMinima =
+                            f.QuantidadeMinima * fatorPopulacao,
+
+                        QuantidadeMaxima =
+                            f.QuantidadeMaxima * fatorPopulacao
+                    })
+                    .ToList()
+            };
+
+            var formulacao =
+                _formulacaoService.Calcular(entradaAjustada);
+
+            var resultado = new FormulacaoMilhoFaseResultado
+            {
+                Status = formulacao.Status,
+                AreaHa = areaHa,
+                PopulacaoPadraoHa = populacaoPadraoHa,
+                PopulacaoAtualHa = populacaoAtualHa
+            };
+
+            if (formulacao.Status != "Ótimo")
+                return resultado;
+
+            resultado.QuantidadeTotalKgHa =
+                formulacao.QuantidadeTotal;
+
+            resultado.QuantidadeTotalAreaKg =
+                formulacao.QuantidadeTotal * areaHa;
+
+            resultado.TotalNKgHa = formulacao.TotalN;
+            resultado.TotalPKgHa = formulacao.TotalP;
+            resultado.TotalKKgHa = formulacao.TotalK;
+            resultado.TotalSKgHa = formulacao.TotalS;
+
+            resultado.TotalNKgArea = formulacao.TotalN * areaHa;
+            resultado.TotalPKgArea = formulacao.TotalP * areaHa;
+            resultado.TotalKKgArea = formulacao.TotalK * areaHa;
+            resultado.TotalSKgArea = formulacao.TotalS * areaHa;
+
+            resultado.CustoPorHa = formulacao.CustoTotal;
+            resultado.CustoTotalArea =
+                formulacao.CustoTotal * areaHa;
+
+            foreach (var item in formulacao.Fertilizantes)
+            {
+                var cadastro = entradaAjustada.Fertilizantes
+                    .FirstOrDefault(f =>
+                        string.Equals(
+                            f.Nome,
+                            item.Nome,
+                            StringComparison.OrdinalIgnoreCase));
+
+                if (cadastro == null)
+                    continue;
+
+                double quantidadeKgHa = item.Quantidade;
+
+                resultado.Fertilizantes.Add(
+                    new FertilizanteMilhoFaseResultado
+                    {
+                        Nome = item.Nome,
+
+                        QuantidadeKgHa = quantidadeKgHa,
+
+                        QuantidadeKgArea =
+                            quantidadeKgHa * areaHa,
+
+                        // Gramas por planta considerando
+                        // a população atual do feijão.
+                        QuantidadeGramasPlantaPadrao =
+                            quantidadeKgHa * 1000 /
+                            populacaoAtualHa,
+
+                        NKgHa = quantidadeKgHa * cadastro.N,
+                        PKgHa = quantidadeKgHa * cadastro.P,
+                        KKgHa = quantidadeKgHa * cadastro.K,
+                        SKgHa = quantidadeKgHa * cadastro.S,
+
+                        CustoPorHa =
+                            quantidadeKgHa * cadastro.Preco,
+
+                        CustoTotalArea =
+                            quantidadeKgHa * cadastro.Preco * areaHa
+                    });
+            }
+
+            return resultado;
+        }
+    }
+}

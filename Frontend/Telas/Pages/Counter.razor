@@ -1,0 +1,27 @@
+﻿@page "/counter"
+
+<PageTitle>Inserir Análises</PageTitle>
+
+<h1>Teste1</h1>
+
+<p role="status">Soma: @currentCount</p>
+<p> @f</p> 
+
+<button class="btn btn-primary" @onclick="IncrementCount">Aperte</button>
+<br />
+
+<button class=" btn btn-primary" @onclick = "gt">Aperte2</button>
+
+@code {
+    private int currentCount = 0;
+
+    private void IncrementCount()
+    {
+        currentCount++;
+    }
+    private string f;
+    private void gt()
+    {
+       f = "Teste concluido";
+    }
+}

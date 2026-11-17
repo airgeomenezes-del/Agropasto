@@ -1,0 +1,26 @@
+﻿@using Agropasto.Services
+
+@inject NavigationManager Navigation
+@inject SessionService SessionService
+
+
+
+<h3>ConsultarCliente</h3>
+
+@code {
+    //Aqui eu irei implementar a lógica para consultar o cliente no banco de dados e exibir as informações na tela.
+
+
+
+    //proteger pagina
+    protected override async Task OnInitializedAsync()
+    {
+        var logado = await SessionService.VerificarSessao();
+
+        if (!logado)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+    }
+}

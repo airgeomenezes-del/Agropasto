@@ -1,0 +1,425 @@
+﻿
+/* =========================================================
+   PÁGINA DE INTERPRETAÇÃO
+   CSS ISOLADO DA PÁGINA
+   ========================================================= */
+.pagina-interpretacao {
+    min-height: 100vh;
+    padding: 30px;
+    background: #f5f7f4;
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   CABEÇALHO
+   ========================================================= */
+
+.cabecalho-interpretacao {
+    max-width: 1100px;
+    margin: 0 auto 25px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+    .cabecalho-interpretacao h2 {
+        margin: 0;
+        color: #315b3c;
+        font-size: 28px;
+        font-weight: 700;
+        text-align: center
+    }
+
+    .cabecalho-interpretacao p {
+        margin: 7px 0 0 0;
+        color: #777;
+        font-size: 14px;
+        text-align: center
+    }
+
+
+/* =========================================================
+   BOTÃO VOLTAR
+   ========================================================= */
+
+/* =========================================================
+   BOTÕES VOLTAR E SEGUIR PARA CORREÇÃO
+   ========================================================= */
+
+.btn-voltar
+{
+    border: none;
+    background: #315b3c;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+/* HOVER */
+
+.btn-voltar:hover,
+{
+    background: #256628;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   IDENTIFICAÇÃO
+   ========================================================= */
+
+.card-identificacao {
+    max-width: 1100px;
+    margin: 0 auto 30px auto;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e5e9e5;
+    border-radius: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    box-sizing: border-box;
+}
+
+.identificacao-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+    .identificacao-item .rotulo {
+        color: #888;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .identificacao-item strong {
+        color: #333;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+
+/* =========================================================
+   TÍTULO DAS SEÇÕES
+   ========================================================= */
+
+.titulo-secao {
+    max-width: 1100px;
+    margin: 30px auto 15px auto;
+}
+
+    .titulo-secao h3 {
+        margin: 0;
+        color: #315b3c;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+
+/* =========================================================
+   GRID DOS RESULTADOS
+   ========================================================= */
+
+.grid-resultados {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+
+/* =========================================================
+   CARD DE RESULTADO
+   ========================================================= */
+
+.resultado-card {
+    background: #ffffff;
+    border: 1px solid #e5e9e5;
+    border-radius: 14px;
+    padding: 18px;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+}
+
+    .resultado-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
+    }
+
+
+/* =========================================================
+   CABEÇALHO DO CARD
+   ========================================================= */
+
+.resultado-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.resultado-simbolo {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #eaf4ec;
+    color: #315b3c;
+    font-size: 15px;
+    font-weight: 700;
+    box-sizing: border-box;
+}
+
+    .resultado-simbolo.metodo {
+        width: auto;
+        padding: 0 9px;
+        font-size: 10px;
+    }
+
+.resultado-cabecalho h4 {
+    margin: 0;
+    color: #333;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.unidade {
+    display: block;
+    margin-top: 3px;
+    color: #999;
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   VALOR
+   ========================================================= */
+
+.resultado-valor {
+    margin-top: 20px;
+    color: #315b3c;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+
+/* =========================================================
+   MÉTODO
+   ========================================================= */
+
+.resultado-metodo {
+    margin-top: 25px;
+    color: #315b3c;
+    font-size: 18px;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+
+/* =========================================================
+   TEXTO DA INTERPRETAÇÃO
+   ========================================================= */
+
+.resultado-interpretacao {
+    margin-top: auto;
+    padding-top: 12px;
+    color: #666;
+    font-size: 13px;
+    line-height: 1.45;
+    border-top: 1px solid #eeeeee;
+    word-break: break-word;
+}
+
+
+/* =========================================================
+   LOADING
+   ========================================================= */
+
+.loading-interpretacao {
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #777;
+}
+
+    .loading-interpretacao h3 {
+        margin: 18px 0 5px 0;
+        color: #315b3c;
+        font-size: 20px;
+    }
+
+    .loading-interpretacao p {
+        margin: 0;
+        font-size: 14px;
+    }
+
+
+/* =========================================================
+   SPINNER
+   ========================================================= */
+
+.spinner {
+    width: 42px;
+    height: 42px;
+    border: 4px solid #dfe5df;
+    border-top: 4px solid #3f7d4f;
+    border-radius: 50%;
+    animation: interpretacao-girar 0.8s linear infinite;
+}
+
+
+/* =========================================================
+   ANIMAÇÃO
+   ========================================================= */
+
+@keyframes interpretacao-girar {
+
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   ERRO
+   ========================================================= */
+
+.erro-interpretacao {
+    max-width: 600px;
+    margin: 100px auto;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #ead7d7;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    box-sizing: border-box;
+}
+
+    .erro-interpretacao .icone-erro {
+        font-size: 40px;
+        margin-bottom: 10px;
+    }
+
+    .erro-interpretacao h3 {
+        margin: 0 0 10px 0;
+        color: #a94442;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .erro-interpretacao p {
+        margin: 0 0 20px 0;
+        color: #666;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+
+/* =========================================================
+   RODAPÉ
+   ========================================================= */
+
+.rodape-interpretacao {
+    max-width: 1100px;
+    margin: 30px auto 0 auto;
+    padding-bottom: 20px;
+    display: flex;
+    justify-content: flex-start;
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 1000px) {
+
+    .grid-resultados {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .card-identificacao {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+@media (max-width: 650px) {
+
+    .pagina-interpretacao {
+        padding: 20px 15px;
+    }
+
+    .cabecalho-interpretacao {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+        .cabecalho-interpretacao h2 {
+            font-size: 24px;
+        }
+
+        .cabecalho-interpretacao .btn-voltar {
+            width: 100%;
+        }
+
+    .card-identificacao {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding: 16px;
+    }
+
+    .grid-resultados {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .resultado-card {
+        min-height: 160px;
+        padding: 16px;
+    }
+
+    .resultado-valor {
+        font-size: 24px;
+    }
+
+    .titulo-secao {
+        margin-top: 25px;
+    }
+
+        .titulo-secao h3 {
+            font-size: 18px;
+        }
+
+    .rodape-interpretacao {
+        margin-top: 25px;
+    }
+}
+
+

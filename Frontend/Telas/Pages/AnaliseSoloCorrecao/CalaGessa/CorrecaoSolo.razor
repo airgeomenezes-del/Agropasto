@@ -1,0 +1,750 @@
+﻿@page "/CorrecaoSolo"
+
+@using System.Net
+@using System.Net.Http.Json
+@using System.Net.Http.Headers
+@using Agropasto.Caches
+@using Agropasto.Services
+
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@inject SessionService SessionService
+@inject AuthState AuthState
+@inject IJSRuntime JS
+
+<div class="correcao-container">
+    <div class="correcao-card">
+
+        <div class="cabecalho">
+            <h2>Correção do Solo</h2>
+            <p>Calagem e gessagem para a cultura selecionada.</p>
+        </div>
+
+        @if (Carregando)
+        {
+            <div class="mensagem">
+                Carregando análises, forrageiras e culturas anuais...
+            </div>
+        }
+        else if (!string.IsNullOrWhiteSpace(Erro))
+        {
+            <div class="erro">@Erro</div>
+        }
+        else
+        {
+            <!-- ANÁLISE DE SOLO -->
+            <div class="campo campo-completo">
+                <label>Análise de solo</label>
+
+                <select value="@AnaliseId"
+                        @onchange="AlterarAnalise">
+
+                    <option value="0">Selecione a análise</option>
+
+                    @foreach (var analise in Analises)
+                    {
+                        <option value="@analise.id">
+                            #@analise.id - @analise.cliente
+                            @if (!string.IsNullOrWhiteSpace(analise.Propriedade))
+                            {
+                                <text> - @analise.Propriedade</text>
+                            }
+                        </option>
+                    }
+                </select>
+            </div>
+
+            @if (AnaliseSelecionada != null)
+            {
+                <div class="analise-info">
+                    <span>Análise selecionada:</span>
+                    <strong>#@AnaliseSelecionada.id</strong>
+                    <span>@AnaliseSelecionada.cliente</span>
+
+                    @if (!string.IsNullOrWhiteSpace(AnaliseSelecionada.Propriedade))
+                    {
+                        <span>Propriedade: @AnaliseSelecionada.Propriedade</span>
+                    }
+                </div>
+            }
+
+            <div class="form-grid">
+
+                <!-- FORRAGEIRA -->
+                <div class="campo campo-completo">
+                    <label>Forrageira</label>
+
+                    <select value="@ForrageiraId"
+                            @onchange="AlterarForrageira">
+
+                        <option value="0">Selecione a forrageira</option>
+
+                        @foreach (var forrageira in Forrageiras)
+                        {
+                            <option value="@forrageira.id">
+                                @forrageira.grupo - @forrageira.forrageira
+                                (@forrageira.exigencia)
+                            </option>
+                        }
+                    </select>
+
+                    @if (Forrageiras.Count == 0)
+                    {
+                        <small class="aviso">
+                            Nenhuma forrageira foi encontrada.
+                        </small>
+                    }
+                </div>
+
+                <!-- CULTURA ANUAL -->
+                <div class="campo campo-completo">
+                    <label>Cultura anual</label>
+
+                    <select value="@CulturaAnualId"
+                            @onchange="AlterarCulturaAnual">
+
+                        <option value="0">
+                            Selecione uma cultura anual
+                        </option>
+
+                        @foreach (var cultura in CulturasAnuais)
+                        {
+                            <option value="@cultura.Id">
+                                @cultura.Nome
+                            </option>
+                        }
+                    </select>
+
+                    @if (CulturasAnuais.Count == 0)
+                    {
+                        <small class="aviso">
+                            Nenhuma cultura anual foi encontrada.
+                        </small>
+                    }
+                </div>
+
+                <!-- SATURAÇÃO POR BASES -->
+                <div class="campo">
+                    <label>Saturação por bases desejada (%)</label>
+
+                    <input type="number"
+                           step="0.01"
+                           min="0"
+                           max="100"
+                           @bind="SaturacaoDesejada" />
+                </div>
+
+                <!-- PRNT -->
+                <div class="campo">
+                    <label>PRNT (%)</label>
+
+                    <input type="number"
+                           step="0.01"
+                           min="0"
+                           @bind="Prnt" />
+                </div>
+
+                <!-- SUPERFÍCIE CALAGEM -->
+                <div class="campo">
+                    <label>Superfície da calagem (%)</label>
+
+                    <input type="number"
+                           step="0.01"
+                           min="0"
+                           @bind="SuperficieCalagem" />
+                </div>
+
+                <!-- INCORPORAÇÃO CALAGEM -->
+                <div class="campo">
+                    <label>Incorporação da calagem (cm)</label>
+
+                    <input type="number"
+                           step="0.01"
+                           min="0"
+                           @bind="IncorporacaoCalagem" />
+                </div>
+
+                <!-- SUPERFÍCIE GESSAGEM -->
+                <div class="campo">
+                    <label>Superfície da gessagem (%)</label>
+
+                    <input type="number"
+                           step="0.01"
+                           min="0"
+                           @bind="SuperficieGessagem" />
+                </div>
+
+                <!-- INCORPORAÇÃO GESSAGEM -->
+                <div class="campo">
+                    <label>Incorporação da gessagem (cm)</label>
+
+                    <input type="number"
+                           step="0.01"
+                           min="0"
+                           @bind="IncorporacaoGessagem" />
+                </div>
+            </div>
+
+            <button class="btn-calcular"
+                    @onclick="Calcular"
+                    disabled="@Calculando">
+
+                @if (Calculando)
+                {
+                    <span>Calculando...</span>
+                }
+                else
+                {
+                    <span>Calcular correção do solo</span>
+                }
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(Mensagem))
+            {
+                <div class="mensagem">@Mensagem</div>
+            }
+
+            @if (Resultado != null)
+            {
+                <div class="resultado">
+                    <h3>Resultado da correção do solo</h3>
+
+                    <div class="resultado-grid">
+                        <div class="resultado-item">
+                            <span>Saturação por bases desejada</span>
+                            <strong>
+                                @Resultado.SaturacaoDesejada.ToString("N2") %
+                            </strong>
+                        </div>
+
+                        <div class="resultado-item">
+                            <span>Necessidade de calagem</span>
+                            <strong>
+                                @Resultado.NecessidadeCalagemTotal.ToString("N2") t
+                            </strong>
+                        </div>
+
+                        <div class="resultado-item">
+                            <span>Necessidade de gessagem</span>
+                            <strong>
+                                @Resultado.NecessidadeGessagemTotal.ToString("N2") kg
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@if (Resultado != null && (ForrageiraId > 0 || CulturaAnualId > 0))
+{
+    <div class="resultado">
+        <button class="btn-calcular"
+                @onclick="IrParaAdubacao">
+            Seguir para recomendação de adubação
+        </button>
+    </div>
+}
+
+@code {
+    // =========================================================
+    // PARÂMETRO RECEBIDO PELA URL
+    // =========================================================
+
+    [SupplyParameterFromQuery(Name = "analiseId")]
+    public int? AnaliseIdQuery { get; set; }
+
+    // =========================================================
+    // ANÁLISES
+    // =========================================================
+
+    private List<AnaliseQuimica> Analises = new();
+
+    private int AnaliseId { get; set; }
+
+    private AnaliseQuimica? AnaliseSelecionada =>
+        Analises.FirstOrDefault(x => x.id == AnaliseId);
+
+    // =========================================================
+    // FORRAGEIRAS
+    // =========================================================
+
+    private List<Forrageira> Forrageiras = new();
+
+    private int ForrageiraId { get; set; }
+
+    // =========================================================
+    // CULTURAS ANUAIS VINDAS DO BACKEND
+    // =========================================================
+
+    private List<CulturaAnual> CulturasAnuais = new();
+
+    private int CulturaAnualId { get; set; }
+
+    public class CulturaAnual
+    {
+        public int Id { get; set; }
+
+        public string Nome { get; set; } = string.Empty;
+
+        public double SaturacaoDesejada { get; set; }
+    }
+
+    // =========================================================
+    // PARÂMETROS DA CORREÇÃO
+    // =========================================================
+
+    private double SaturacaoDesejada { get; set; }
+
+    private double Prnt { get; set; }
+
+    private double SuperficieCalagem { get; set; } = 100;
+
+    private double IncorporacaoCalagem { get; set; } = 20;
+
+    private double SuperficieGessagem { get; set; } = 100;
+
+    private double IncorporacaoGessagem { get; set; } = 20;
+
+    // =========================================================
+    // ESTADOS
+    // =========================================================
+
+    private bool Carregando { get; set; } = true;
+
+    private bool Calculando { get; set; }
+
+    private string Erro { get; set; } = string.Empty;
+
+    private string Mensagem { get; set; } = string.Empty;
+
+    private ResultadoCorrecao? Resultado { get; set; }
+
+    // =========================================================
+    // INICIALIZAÇÃO
+    // =========================================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        var logado = await SessionService.VerificarSessao();
+
+        if (!logado || string.IsNullOrWhiteSpace(AuthState.AccessToken))
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        await CarregarDados();
+
+        if (AnaliseIdQuery.HasValue && AnaliseIdQuery.Value > 0)
+        {
+            if (Analises.Any(x => x.id == AnaliseIdQuery.Value))
+            {
+                AnaliseId = AnaliseIdQuery.Value;
+            }
+            else
+            {
+                Mensagem = "A análise selecionada não foi encontrada.";
+            }
+        }
+    }
+
+    // =========================================================
+    // ALTERAR ANÁLISE
+    // =========================================================
+
+    private void AlterarAnalise(ChangeEventArgs e)
+    {
+        AnaliseId = int.TryParse(e.Value?.ToString(), out int id) ? id : 0;
+
+        Resultado = null;
+        Mensagem = string.Empty;
+    }
+
+    // =========================================================
+    // ALTERAR FORRAGEIRA
+    // =========================================================
+
+    private void AlterarForrageira(ChangeEventArgs e)
+    {
+        ForrageiraId = int.TryParse(e.Value?.ToString(), out int id) ? id : 0;
+
+        // Uma forrageira e uma cultura anual não podem ficar
+        // selecionadas simultaneamente.
+        CulturaAnualId = 0;
+
+        var forrageira = Forrageiras.FirstOrDefault(x => x.id == ForrageiraId);
+
+        if (forrageira != null)
+        {
+            if (string.Equals(
+                forrageira.exigencia,
+                "Pouco exigente",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                SaturacaoDesejada = 35;
+            }
+            else if (string.Equals(
+                forrageira.exigencia,
+                "Exigente",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                SaturacaoDesejada = 45;
+            }
+            else if (string.Equals(
+                forrageira.exigencia,
+                "Muito exigente",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                SaturacaoDesejada = 60;
+            }
+        }
+        else
+        {
+            SaturacaoDesejada = 0;
+        }
+
+        Resultado = null;
+        Mensagem = string.Empty;
+    }
+
+    // =========================================================
+    // ALTERAR CULTURA ANUAL
+    // =========================================================
+
+    private void AlterarCulturaAnual(ChangeEventArgs e)
+    {
+        CulturaAnualId = int.TryParse(e.Value?.ToString(), out int id) ? id : 0;
+
+        // Limpar a forrageira.
+        ForrageiraId = 0;
+
+        var cultura = CulturasAnuais.FirstOrDefault(x => x.Id == CulturaAnualId);
+
+        if (cultura != null)
+        {
+            // O valor vem do backend, não é definido aqui.
+            SaturacaoDesejada = cultura.SaturacaoDesejada;
+        }
+        else
+        {
+            SaturacaoDesejada = 0;
+        }
+
+        Resultado = null;
+        Mensagem = string.Empty;
+    }
+
+    // =========================================================
+    // CARREGAR DADOS
+    // =========================================================
+
+    private async Task CarregarDados()
+    {
+        try
+        {
+            Carregando = true;
+            Erro = string.Empty;
+            Mensagem = string.Empty;
+
+            if (string.IsNullOrWhiteSpace(AuthState.AccessToken))
+            {
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+            // ANÁLISES
+            using var requestAnalises = CriarRequestAutenticado(
+                "api/correcao-solo/analises");
+
+            using var respostaAnalises = await Http.SendAsync(requestAnalises);
+
+            if (respostaAnalises.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+            if (!respostaAnalises.IsSuccessStatusCode)
+            {
+                var detalhe = await respostaAnalises.Content.ReadAsStringAsync();
+                Erro = $"Erro ao carregar análises: {detalhe}";
+                return;
+            }
+
+            Analises = await respostaAnalises.Content
+                .ReadFromJsonAsync<List<AnaliseQuimica>>()
+                ?? new List<AnaliseQuimica>();
+
+            // FORRAGEIRAS
+            using var requestForrageiras = CriarRequestAutenticado(
+                "api/correcao-solo/forrageiras");
+
+            using var respostaForrageiras = await Http.SendAsync(requestForrageiras);
+
+            if (respostaForrageiras.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+            if (!respostaForrageiras.IsSuccessStatusCode)
+            {
+                var detalhe = await respostaForrageiras.Content.ReadAsStringAsync();
+                Erro = $"Erro ao carregar forrageiras: {detalhe}";
+                return;
+            }
+
+            Forrageiras = await respostaForrageiras.Content
+                .ReadFromJsonAsync<List<Forrageira>>()
+                ?? new List<Forrageira>();
+
+            // CULTURAS ANUAIS
+            using var requestCulturas = CriarRequestAutenticado(
+                "api/correcao-solo/culturas-anuais");
+
+            using var respostaCulturas = await Http.SendAsync(requestCulturas);
+
+            if (respostaCulturas.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+            if (!respostaCulturas.IsSuccessStatusCode)
+            {
+                var detalhe = await respostaCulturas.Content.ReadAsStringAsync();
+                Erro = $"Erro ao carregar culturas anuais: {detalhe}";
+                return;
+            }
+
+            CulturasAnuais = await respostaCulturas.Content
+                .ReadFromJsonAsync<List<CulturaAnual>>()
+                ?? new List<CulturaAnual>();
+        }
+        catch (HttpRequestException ex)
+        {
+            Erro = $"Erro de comunicação com o servidor: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            Erro = $"Erro ao carregar os dados: {ex.Message}";
+        }
+        finally
+        {
+            Carregando = false;
+        }
+
+    }
+
+    private HttpRequestMessage CriarRequestAutenticado(string url)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, url);
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", AuthState.AccessToken);
+
+        return request;
+    }
+
+    // =========================================================
+    // CALCULAR CORREÇÃO
+    // =========================================================
+
+    private async Task Calcular()
+    {
+        Mensagem = string.Empty;
+        Resultado = null;
+
+        if (string.IsNullOrWhiteSpace(AuthState.AccessToken))
+        {
+            Mensagem = "Usuário não autenticado.";
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        if (AnaliseId <= 0)
+        {
+            Mensagem = "Selecione uma análise de solo.";
+            return;
+        }
+
+        if (ForrageiraId <= 0 && CulturaAnualId <= 0)
+        {
+            Mensagem = "Selecione uma forrageira ou uma cultura anual.";
+            return;
+        }
+
+        if (ForrageiraId > 0 && CulturaAnualId > 0)
+        {
+            Mensagem = "Selecione somente uma forrageira ou uma cultura anual.";
+            return;
+        }
+
+        if (Prnt <= 0)
+        {
+            Mensagem = "Informe um PRNT válido.";
+            return;
+        }
+
+        if (SaturacaoDesejada <= 0 || SaturacaoDesejada > 100)
+        {
+            Mensagem = "Informe uma saturação por bases válida.";
+            return;
+        }
+
+        try
+        {
+            Calculando = true;
+
+            var dados = new CorrecaoSoloRequest
+            {
+                AnaliseId = AnaliseId,
+                ForrageiraId = ForrageiraId,
+                CulturaAnualId = CulturaAnualId,
+                Prnt = Prnt,
+                SaturacaoDesejada = SaturacaoDesejada,
+                SuperficieCalagem = SuperficieCalagem,
+                IncorporacaoCalagem = IncorporacaoCalagem,
+                SuperficieGessagem = SuperficieGessagem,
+                IncorporacaoGessagem = IncorporacaoGessagem
+            };
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                "api/correcao-solo/calcular");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", AuthState.AccessToken);
+
+            request.Content = JsonContent.Create(dados);
+
+            using var resposta = await Http.SendAsync(request);
+
+            if (resposta.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                var detalhe = await resposta.Content.ReadAsStringAsync();
+                Mensagem = $"Erro ao calcular: {detalhe}";
+                return;
+            }
+
+            Resultado = await resposta.Content
+                .ReadFromJsonAsync<ResultadoCorrecao>();
+
+            if (Resultado == null)
+            {
+                Mensagem = "O servidor não retornou um resultado.";
+                return;
+            }
+
+            Mensagem = "Cálculo realizado com sucesso.";
+        }
+        catch (HttpRequestException ex)
+        {
+            Mensagem = $"Erro de comunicação: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            Mensagem = $"Erro: {ex.Message}";
+        }
+        finally
+        {
+            Calculando = false;
+        }
+    }
+
+    // =========================================================
+    // NAVEGAR PARA ADUBAÇÃO
+    // =========================================================
+
+
+    private void IrParaAdubacao()
+    {
+        // Verifica se uma análise de solo foi selecionada.
+        if (AnaliseId <= 0)
+        {
+            Mensagem = "Selecione uma análise de solo.";
+            return;
+        }
+
+        // Se uma cultura anual estiver selecionada,
+        // direciona para a página de adubação anual.
+        if (CulturaAnualId > 0)
+        {
+            var url =
+                $"/TestarSimplexAnual?analiseId={AnaliseId}" +
+                $"&culturaAnualId={CulturaAnualId}" +
+                $"&saturacaoDesejada={SaturacaoDesejada}" +
+                $"&prnt={Prnt}";
+
+            Navigation.NavigateTo(url);
+            return;
+        }
+
+        // Se uma forrageira estiver selecionada,
+        // mantém a navegação para a página atual.
+        if (ForrageiraId > 0)
+        {
+            var url =
+                $"/TestarSimplex?analiseId={AnaliseId}" +
+                $"&forrageiraId={ForrageiraId}" +
+                $"&saturacaoDesejada={SaturacaoDesejada}" +
+                $"&prnt={Prnt}";
+
+            Navigation.NavigateTo(url);
+            return;
+        }
+
+        Mensagem = "Selecione uma forrageira ou uma cultura anual.";
+    }
+
+
+    // =========================================================
+    // DTO REQUEST
+    // =========================================================
+
+    public class CorrecaoSoloRequest
+    {
+        public int AnaliseId { get; set; }
+
+        public int ForrageiraId { get; set; }
+
+        public int CulturaAnualId { get; set; }
+
+        public double SaturacaoDesejada { get; set; }
+
+        public double Prnt { get; set; }
+
+        public double SuperficieCalagem { get; set; } = 100;
+
+        public double IncorporacaoCalagem { get; set; } = 20;
+
+        public double SuperficieGessagem { get; set; } = 100;
+
+        public double IncorporacaoGessagem { get; set; } = 20;
+    }
+
+    // =========================================================
+    // DTO RESULTADO
+    // =========================================================
+
+    public class ResultadoCorrecao
+    {
+        public double SaturacaoDesejada { get; set; }
+
+        public double NecessidadeCalagemTotal { get; set; }
+
+        public double NecessidadeGessagemTotal { get; set; }
+    }
+}

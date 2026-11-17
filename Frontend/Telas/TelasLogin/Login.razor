@@ -1,0 +1,183 @@
+﻿@page "/LOGIN"
+@layout LoginLayout
+
+@using Agropasto.Services
+
+@inject NavigationManager Navigation
+@inject SupabaseAuthService Auth
+@inject IJSRuntime JS
+@inject AuthState AuthState
+@inject AuthStorage AuthStorage
+@inject SessionService SessionService
+
+<div class="login-container">
+
+    <div class="login-card">
+
+        <h2 class="login-title">
+            AgroPasto
+        </h2>
+
+        <p class="login-subtitle">
+            Acesse sua conta
+        </p>
+
+        <!-- E-MAIL -->
+        <div class="form-group">
+            <input id="email"
+                   type="email"
+                   class="form-control"
+                   placeholder="Digite seu email"
+                   @bind="email" />
+        </div>
+
+        <!-- SENHA -->
+        <div class="form-group">
+            <input id="password"
+                   type="password"
+                   class="form-control"
+                   placeholder="Digite sua senha"
+                   @bind="senha" />
+        </div>
+
+        <!-- BOTÃO -->
+        <button class="btn-login"
+                @onclick="Entrar"
+                disabled="@carregando">
+
+            @if (carregando)
+            {
+                <span>Entrando...</span>
+            }
+            else
+            {
+                <span>Entrar</span>
+            }
+
+        </button>
+
+        <!-- LINKS -->
+        <div class="login-footer">
+
+            <a href="javascript:void(0)"
+               class="acessar"
+               @onclick="irpagina">
+                Criar conta
+            </a>
+
+            |
+
+            <a href="javascript:void(0)"
+               @onclick="irpagina2">
+                Esqueci minha senha
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+
+    private string email = "";
+    private string senha = "";
+
+    private bool carregando = false;
+
+    private async Task Entrar()
+    {
+        if (carregando)
+            return;
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            await MostrarMensagem("Informe seu e-mail.");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(senha))
+        {
+            await MostrarMensagem("Informe sua senha.");
+            return;
+        }
+
+        try
+        {
+            carregando = true;
+
+            var sessao = await Auth.Login(email, senha);
+
+            if (sessao != null)
+            {
+                // Define a expiração do token.
+                sessao.ExpiraEm =
+                    DateTime.UtcNow.AddSeconds(sessao.ExpiresIn);
+
+                // Salva a sessão em memória.
+                AuthState.Entrar(sessao);
+
+                // Salva a sessão no navegador.
+                await AuthStorage.Salvar(sessao);
+
+                await MostrarMensagem(
+                    $"Login realizado!\nUsuário: {sessao.User?.Email}");
+
+                // Recarrega a aplicação para consultar
+                // novamente a situação do teste/assinatura.
+                Navigation.NavigateTo(
+                    "/Inicio",
+                    forceLoad: true);
+            }
+            else
+            {
+                await MostrarMensagem(
+                    "E-mail ou senha incorretos.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await MostrarMensagem(
+                $"Erro ao realizar login: {ex.Message}");
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+    private async Task MostrarMensagem(string mensagem)
+    {
+        await JS.InvokeVoidAsync("alert", mensagem);
+    }
+
+    private void irpagina()
+    {
+        Navigation.NavigateTo("/CRIARCONTA");
+    }
+
+    private void irpagina2()
+    {
+        Navigation.NavigateTo("/Recuperar");
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState.EstaLogado)
+        {
+            var resultado =
+                await SessionService.VerificarSessaoDetalhada();
+
+            if (resultado == ResultadoVerificacaoSessao.Valida)
+            {
+                Navigation.NavigateTo(
+                    "/Inicio",
+                    forceLoad: true);
+            }
+            else if (resultado == ResultadoVerificacaoSessao.Invalida)
+            {
+                AuthState.Sair();
+            }
+        }
+    }
+}

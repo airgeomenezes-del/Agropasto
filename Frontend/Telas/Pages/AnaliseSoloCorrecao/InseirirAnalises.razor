@@ -1,0 +1,824 @@
+﻿
+@page "/Analises"
+@page "/Analises/{Id:int}"
+
+@using System.Net.Http.Json
+@using System.Net.Http.Headers
+@using Agropasto.Caches
+@using transferencias
+@using Agropasto.Services
+
+@inject HttpClient Http
+@inject transferir Transferir
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject SessionService SessionService
+@inject AuthState AuthState
+
+
+<h2> Análise de Solo</h2>
+
+@if (Id.HasValue)
+{
+    <p>Edite os dados da análise e clique em atualizar.</p>
+}
+else
+{
+    <p>Preencha todos os campos antes de salvar.</p>
+}
+
+
+
+@if (carregando)
+{
+    <div class="loading">
+
+        <div class="spinner"></div>
+
+        <p>
+            Carregando análise...
+        </p>
+
+    </div>
+}
+else
+{
+    <EditForm Model="@analises"
+              OnValidSubmit="Salvar">
+
+        <div class="grid-container">
+
+            <!-- ================================= -->
+            <!-- MACRONUTRIENTES -->
+            <!-- ================================= -->
+
+            <div class="card">
+
+                <h3>Macronutrientes</h3>
+
+                <div class="fields-grid">
+
+                    <div class="field">
+                        <label>Cliente</label>
+
+                        <InputText
+                            @bind-Value="analises.cliente"
+                            class="input" />
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Propriedade</label>
+
+                        <InputText
+                            @bind-Value="analises.Propriedade"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Área (ha)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.area"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>pH (água)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.pHAgua"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>pH (CaCl₂)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.pHCaCl2"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Matéria Orgânica (g/kg)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.MO"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Fósforo em Mehlich (mg/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.PMehlich"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Fósforo em Resina (mg/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.PResina"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Potássio (cmolc/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.K"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Enxofre (mg/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.S"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Cálcio (cmolc/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.Ca"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Magnésio (cmolc/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.Mg"
+                            class="input" />
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- MICRONUTRIENTES -->
+            <!-- ================================= -->
+
+            <div class="card">
+
+                <h3>
+                    Micronutrientes e Outros Elementos
+                </h3>
+
+                <div class="fields-grid">
+
+
+                    <div class="field">
+
+                        <label>Sódio (cmolc/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.Na"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Alumínio (cmolc/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.Al"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>H+Al (cmolc/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.HAl"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>S-SO₄²⁻ (mg/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.SSO4"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Boro (mg/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.B"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Cobre (mg/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.Cu"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Ferro (mg/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.Fe"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Manganês (mg/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.Mn"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Zinco (mg/dm³)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.Zn"
+                            class="input" />
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- GRANULOMETRIA -->
+            <!-- ================================= -->
+
+            <div class="card">
+
+                <h3>Granulometria</h3>
+
+                <div class="fields-grid">
+
+
+                    <div class="field">
+
+                        <label>Areia (g/kg)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.Areia"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Argila (g/kg)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.Argila"
+                            class="input" />
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Silte (g/kg)</label>
+
+                        <InputNumber
+                            @bind-Value="analises.Silte"
+                            class="input" />
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- BOTÃO -->
+        <!-- ================================= -->
+
+        <button type="submit"
+                class="btn-primary"
+                disabled="@(!IsFormValid || salvando)">
+
+            @if (salvando)
+            {
+                <span>⏳ Salvando...</span>
+            }
+            else if (Id.HasValue)
+            {
+                <span>✏️ Atualizar Análise</span>
+            }
+            else
+            {
+                <span>💾 Salvar Análise</span>
+            }
+
+        </button>
+
+        <button type="button"
+                class="btn-seguir"
+                disabled="@(!IsFormValid || salvando)"
+                @onclick="SalvarESeguir">
+
+            @if (salvando)
+            {
+                <span>⏳ Salvando...</span>
+            }
+            else
+            {
+                <span>💾 Salvar e seguir →</span>
+            }
+
+        </button>
+    </EditForm>
+}
+
+
+@code {
+
+    [Parameter]
+    public int? Id { get; set; }
+
+    private AnaliseQuimica analises = new();
+
+    private bool carregando = false;
+
+    private bool salvando = false;
+
+
+    // =========================================
+    // VALIDAÇÃO DO FORMULÁRIO
+    // =========================================
+
+    private bool IsFormValid =>
+        !string.IsNullOrWhiteSpace(analises.cliente) &&
+        !string.IsNullOrWhiteSpace(analises.Propriedade) &&
+        analises.area.HasValue &&
+        analises.pHAgua.HasValue &&
+        analises.pHCaCl2.HasValue &&
+        analises.MO.HasValue &&
+        analises.PMehlich.HasValue &&
+        analises.PResina.HasValue &&
+        analises.K.HasValue &&
+        analises.S.HasValue &&
+        analises.Ca.HasValue &&
+        analises.Mg.HasValue &&
+        analises.Na.HasValue &&
+        analises.Al.HasValue &&
+        analises.HAl.HasValue &&
+        analises.SSO4.HasValue &&
+        analises.B.HasValue &&
+        analises.Cu.HasValue &&
+        analises.Fe.HasValue &&
+        analises.Mn.HasValue &&
+        analises.Zn.HasValue &&
+        analises.Areia.HasValue &&
+        analises.Argila.HasValue &&
+        analises.Silte.HasValue;
+
+
+    // =========================================
+    // INICIALIZAÇÃO
+    // =========================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        var logado =
+            await SessionService.VerificarSessao();
+
+        if (!logado)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        // Se tiver ID, é edição
+        if (Id.HasValue)
+        {
+            await BuscarAnalise(Id.Value);
+        }
+    }
+
+
+    // =========================================
+    // BUSCAR ANÁLISE PARA EDITAR
+    // =========================================
+
+    private async Task BuscarAnalise(int id)
+    {
+        try
+        {
+            carregando = true;
+
+            if (string.IsNullOrWhiteSpace(
+                AuthState.AccessToken))
+            {
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+            var request =
+                new HttpRequestMessage(
+                    HttpMethod.Get,
+                    $"api/receberAnalise/{id}");
+
+            request.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue(
+                    "Bearer",
+                    AuthState.AccessToken);
+
+            var resposta =
+                await Http.SendAsync(request);
+
+            if (resposta.StatusCode ==
+                System.Net.HttpStatusCode.Unauthorized)
+            {
+                AuthState.Sair();
+
+                Navigation.NavigateTo("/");
+
+                return;
+            }
+
+            if (resposta.StatusCode ==
+                System.Net.HttpStatusCode.NotFound)
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    "❌ Análise não encontrada.");
+
+                Navigation.NavigateTo(
+                    "/ListaAnalises");
+
+                return;
+            }
+
+            resposta.EnsureSuccessStatusCode();
+
+            var dados =
+                await resposta.Content
+                    .ReadFromJsonAsync<AnaliseQuimica>();
+
+            if (dados != null)
+            {
+                analises = dados;
+            }
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                $"❌ Erro ao carregar análise:\n{ex.Message}");
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+
+    // =========================================
+    // SALVAR
+    // =========================================
+
+    private async Task Salvar()
+    {
+        if (string.IsNullOrWhiteSpace(
+            AuthState.UsuarioId))
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "❌ Usuário não autenticado!");
+
+            return;
+        }
+
+        if (!Granulometria())
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "❌ A soma de Areia, Argila e Silte deve ser igual a 1000 g/kg!");
+
+            return;
+        }
+
+        try
+        {
+            salvando = true;
+
+            // =====================================
+            // EDITANDO
+            // =====================================
+
+            if (Id.HasValue)
+            {
+                analises.id = Id.Value;
+
+                analises.usuario_id =
+                    AuthState.UsuarioId;
+
+                var request =
+                    new HttpRequestMessage(
+                        HttpMethod.Put,
+                        $"api/receberAnalise/{Id.Value}");
+
+                request.Headers.Authorization =
+                    new System.Net.Http.Headers.AuthenticationHeaderValue(
+                        "Bearer",
+                        AuthState.AccessToken);
+
+                request.Content =
+                    JsonContent.Create(analises);
+
+                var resposta =
+                    await Http.SendAsync(request);
+
+                if (resposta.StatusCode ==
+                    System.Net.HttpStatusCode.Unauthorized)
+                {
+                    AuthState.Sair();
+
+                    Navigation.NavigateTo("/");
+
+                    return;
+                }
+
+                if (resposta.IsSuccessStatusCode)
+                {
+                    await JS.InvokeVoidAsync(
+                        "alert",
+                        "✅ Análise atualizada com sucesso!");
+
+                    Navigation.NavigateTo(
+                        $"/AnaliseDetalhes/{Id.Value}");
+
+                    return;
+                }
+
+                var erro =
+                    await resposta.Content
+                        .ReadAsStringAsync();
+
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    $"❌ Erro ao atualizar:\n{erro}");
+
+                return;
+            }
+
+
+            // =====================================
+            // NOVA ANÁLISE
+            // =====================================
+
+            analises.usuario_id =
+                AuthState.UsuarioId;
+
+            var id = await Transferir.Salvar(analises);
+
+            if (!id.HasValue)
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    Transferir.MensagemErro ??
+                    "❌ Não foi possível salvar a análise!");
+
+                return;
+            }
+
+            // Vai diretamente para a interpretação
+            Navigation.NavigateTo(
+                $"/Interpretacao/{id.Value}");
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                $"❌ Erro:\n{ex.Message}");
+        }
+        finally
+        {
+            salvando = false;
+        }
+    }
+
+
+    // =========================================
+    // GRANULOMETRIA
+    // =========================================
+
+    public bool Granulometria()
+    {
+        if (!analises.Areia.HasValue ||
+            !analises.Argila.HasValue ||
+            !analises.Silte.HasValue)
+        {
+            return false;
+        }
+
+        double valor =
+            analises.Areia.Value +
+            analises.Argila.Value +
+            analises.Silte.Value;
+
+        if (valor >= 990 && valor <= 1010)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private async Task SalvarESeguir()
+    {
+        if (string.IsNullOrWhiteSpace(AuthState.UsuarioId))
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "❌ Usuário não autenticado!");
+
+            return;
+        }
+
+        if (!Granulometria())
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "❌ A soma de Areia, Argila e Silte deve ser igual a 1000 g/kg!");
+
+            return;
+        }
+
+        try
+        {
+            salvando = true;
+
+            // =====================================================
+            // EDITANDO UMA ANÁLISE EXISTENTE
+            // =====================================================
+
+            if (Id.HasValue)
+            {
+                analises.id = Id.Value;
+
+                analises.usuario_id =
+                    AuthState.UsuarioId;
+
+                var request =
+                    new HttpRequestMessage(
+                        HttpMethod.Put,
+                        $"api/receberAnalise/{Id.Value}");
+
+                request.Headers.Authorization =
+                    new AuthenticationHeaderValue(
+                        "Bearer",
+                        AuthState.AccessToken);
+
+                request.Content =
+                    JsonContent.Create(analises);
+
+                var resposta =
+                    await Http.SendAsync(request);
+
+                if (resposta.StatusCode ==
+                    System.Net.HttpStatusCode.Unauthorized)
+                {
+                    AuthState.Sair();
+
+                    Navigation.NavigateTo("/");
+
+                    return;
+                }
+
+                if (!resposta.IsSuccessStatusCode)
+                {
+                    var erro =
+                        await resposta.Content
+                            .ReadAsStringAsync();
+
+                    await JS.InvokeVoidAsync(
+                        "alert",
+                        $"❌ Erro ao atualizar análise:\n{erro}");
+
+                    return;
+                }
+
+                // Atualizou e segue para interpretação
+                Navigation.NavigateTo(
+                    $"/Interpretacao/{Id.Value}");
+
+                return;
+            }
+
+
+            // =====================================================
+            // NOVA ANÁLISE
+            // =====================================================
+
+            analises.usuario_id =
+                AuthState.UsuarioId;
+
+            var novoId =
+                await Transferir.Salvar(analises);
+
+            // -----------------------------------------------------
+            // Verifica se a API retornou o ID
+            // -----------------------------------------------------
+
+            if (!novoId.HasValue)
+            {
+                await JS.InvokeVoidAsync(
+                    "alert",
+                    Transferir.MensagemErro ??
+                    "❌ Não foi possível salvar a análise!");
+
+                return;
+            }
+
+            // -----------------------------------------------------
+            // Análise salva.
+            // Vai para a interpretação usando o ID criado.
+            // -----------------------------------------------------
+
+            Navigation.NavigateTo(
+                $"/Interpretacao/{novoId.Value}");
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                $"❌ Erro ao salvar análise:\n{ex.Message}");
+        }
+        finally
+        {
+            salvando = false;
+        }
+    }   
+  
+}

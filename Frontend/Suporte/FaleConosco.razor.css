@@ -1,0 +1,243 @@
+﻿
+.fale-conosco-container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 20px;
+    color: #26352b;
+}
+
+.fc-cabecalho {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.fc-etiqueta {
+    display: inline-block;
+    color: #278344;
+    background: #e9f5ec;
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.fc-cabecalho h1 {
+    font-size: 34px;
+    font-weight: 800;
+    margin: 18px 0 12px;
+    color: #1e6335;
+}
+
+.fc-cabecalho p {
+    max-width: 600px;
+    margin: auto;
+    color: #68756b;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.fc-conteudo {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 25px;
+    align-items: stretch;
+}
+
+.fc-card-email,
+.fc-informacoes {
+    background: #ffffff;
+    border: 1px solid #e1e9e2;
+    border-radius: 16px;
+    padding: 35px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.045);
+}
+
+.fc-card-email {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.fc-icone {
+    width: 75px;
+    height: 75px;
+    background: #e9f5ec;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+    .fc-icone span {
+        font-size: 35px;
+        color: #278344;
+    }
+
+.fc-card-email h2 {
+    font-size: 23px;
+    font-weight: 750;
+    color: #245d35;
+    margin-bottom: 12px;
+}
+
+.fc-card-email > p {
+    color: #6b756e;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.fc-email {
+    background: #f2f8f3;
+    border: 1px solid #dcebe0;
+    border-radius: 9px;
+    padding: 14px 18px;
+    width: 100%;
+    color: #246b3b;
+    font-weight: 700;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+    margin-bottom: 22px;
+}
+
+.fc-botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    background: #278344;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 14px 25px;
+    border-radius: 9px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+    .fc-botao:hover {
+        background: #1c6735;
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+.fc-seta {
+    font-size: 21px;
+}
+
+.fc-card-email .fc-observacao {
+    font-size: 12px;
+    color: #89928b;
+    margin: 18px 0 0;
+}
+
+.fc-informacoes h3 {
+    color: #245d35;
+    font-size: 22px;
+    font-weight: 750;
+    margin-bottom: 28px;
+}
+
+.fc-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+    .fc-item:last-child {
+        margin-bottom: 0;
+    }
+
+.fc-item-icone {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #edf6ef;
+    border-radius: 10px;
+    font-size: 20px;
+}
+
+.fc-item strong {
+    color: #315b3d;
+    font-size: 15px;
+}
+
+.fc-item p {
+    color: #78827a;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 5px 0 0;
+}
+
+.fc-rodape {
+    text-align: center;
+    margin-top: 45px;
+    padding: 20px;
+    border-top: 1px solid #e5ebe6;
+}
+
+    .fc-rodape span {
+        color: #278344;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .fc-rodape p {
+        color: #89928b;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+.fc-carregando {
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #278344;
+}
+
+.fc-spinner {
+    width: 35px;
+    height: 35px;
+    border: 4px solid #dcebe0;
+    border-top-color: #278344;
+    border-radius: 50%;
+    animation: fc-girar 0.8s linear infinite;
+}
+
+@keyframes fc-girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 768px) {
+    .fale-conosco-container {
+        margin: 15px auto;
+        padding: 12px;
+    }
+
+    .fc-cabecalho h1 {
+        font-size: 28px;
+    }
+
+    .fc-conteudo {
+        grid-template-columns: 1fr;
+    }
+
+    .fc-card-email,
+    .fc-informacoes {
+        padding: 25px 20px;
+    }
+
+    .fc-email {
+        font-size: 15px;
+    }
+}

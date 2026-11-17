@@ -1,0 +1,724 @@
+﻿@page "/Assinatura"
+
+@using System.Net.Http.Headers
+@using System.Net.Http.Json
+@using System.Text.Json
+@using Agropasto.Services
+@using Microsoft.JSInterop
+
+@inject HttpClient Http
+@inject SessionService Session
+@inject AuthState AuthState
+@inject IJSRuntime JS
+
+<PageTitle>Assinatura | Agropasto</PageTitle>
+
+<div class="assinatura-page">
+
+    <div class="assinatura-container">
+
+        <!-- CABEÇALHO -->
+        <header class="assinatura-header">
+            <div class="assinatura-header-icon">
+                <span>✓</span>
+            </div>
+
+            <div>
+                <span class="assinatura-eyebrow">AGROPASTO</span>
+                <h1>Minha assinatura</h1>
+                <p>
+                    Gerencie seu plano e mantenha seu acesso às ferramentas
+                    de gestão agrícola.
+                </p>
+            </div>
+        </header>
+
+        <!-- PLANO -->
+        <section class="plano-card">
+
+            <div class="plano-info">
+                <span class="plano-label">SEU PLANO</span>
+                <h2>Agropasto</h2>
+                <p>
+                    Acesso às ferramentas de gestão de pastagens e culturas anuais.
+                </p>
+
+                <div class="plano-beneficios">
+                    <span><i>✓</i> Gestão de pastagens</span>
+                    <span><i>✓</i> Análise e interpretação de solo</span>
+                    <span><i>✓</i> Planejamento de adubação</span>
+                    <span><i>✓</i> Ferramentas para culturas anuais</span>
+                </div>
+            </div>
+
+            <div class="plano-preco">
+                <span>Mensalidade</span>
+                <div class="preco-valor">
+                    @if (CarregandoPlano)
+                    {
+                        <strong>...</strong>
+                    }
+                    else
+                    {
+                        <small>R$</small>
+                        <strong>@ValorMensal.ToString("N2").Split(',')[0]</strong>
+                        <small>,@ValorMensal.ToString("N2").Split(',')[1]</small>
+                    }
+                </div>
+                <span class="preco-periodo">por mês</span>
+
+                <span class="plano-pix">Pagamento via PIX</span>
+            </div>
+
+        </section>
+
+        <!-- PAGAMENTO -->
+        <section class="assinatura-section">
+
+            <div class="section-heading">
+                <div class="section-number">01</div>
+                <div>
+                    <h2>Pagamento da assinatura</h2>
+                    <p>Informe seus dados para gerar uma cobrança PIX.</p>
+                </div>
+            </div>
+
+            <div class="dados-cliente">
+
+                <div class="campo-assinatura">
+                    <label for="nome-assinatura">Nome completo</label>
+                    <input id="nome-assinatura"
+                           class="assinatura-input"
+                           @bind="Nome"
+                           placeholder="Digite seu nome completo"
+                           autocomplete="name" />
+                </div>
+
+                <div class="campo-assinatura">
+                    <label for="cpf-assinatura">CPF ou CNPJ</label>
+                    <input id="cpf-assinatura"
+                           class="assinatura-input"
+                           @bind="CpfCnpj"
+                           placeholder="Digite seu CPF ou CNPJ"
+                           maxlength="18"
+                           inputmode="numeric" />
+                </div>
+
+            </div>
+
+            <div class="pagamento-acoes">
+
+                <button type="button"
+                        class="btn-assinatura btn-gerar"
+                        @onclick="GerarPix"
+                        disabled="@CarregandoPix">
+
+                    @if (CarregandoPix && !RecuperandoPix)
+                    {
+                        <span class="assinatura-spinner"></span>
+                        <span>Processando...</span>
+                    }
+                    else
+                    {
+                        <span>Gerar PIX</span>
+                        
+                    }
+
+                </button>
+
+                <button type="button"
+                        class="btn-assinatura btn-recuperar"
+                        @onclick="RecuperarPix"
+                        disabled="@CarregandoPix">
+
+                    @if (CarregandoPix && RecuperandoPix)
+                    {
+                        <span class="assinatura-spinner"></span>
+                        <span>Recuperando...</span>
+                    }
+                    else
+                    {
+                        <span>↻</span>
+                        <span>Recuperar meu PIX</span>
+                    }
+
+                </button>
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(MensagemPix))
+            {
+                <div class="assinatura-alert @ClassePix">
+                    <span class="alert-icon">
+                        @(ClassePix == "alert-success" ? "✓" :
+                                            ClassePix == "alert-warning" ? "!" : "i")
+                </span>
+                <span>@MensagemPix</span>
+            </div>
+                        }
+
+        </section>
+
+        <!-- PIX GERADO -->
+        @if (!string.IsNullOrWhiteSpace(CodigoCopiaECola))
+        {
+            <section class="pix-card">
+
+                <div class="pix-card-header">
+                    <div class="pix-header-icon">PIX</div>
+                    <div>
+                        <h2>Seu pagamento PIX</h2>
+                        <p>Escaneie o QR Code ou copie o código abaixo.</p>
+                    </div>
+                </div>
+
+                <div class="pix-resumo">
+
+                    <div class="pix-resumo-item">
+                        <span>Plano</span>
+                        <strong>@Plano</strong>
+                    </div>
+
+                    <div class="pix-resumo-item">
+                        <span>Valor</span>
+                        <strong>R$ @Valor.ToString("N2")</strong>
+                    </div>
+
+                    <div class="pix-resumo-item">
+                        <span>Status</span>
+                        <strong>@StatusPagamento</strong>
+                    </div>
+
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(ImagemBase64))
+                {
+                    <div class="pix-qr-area">
+                        <div class="pix-qr-box">
+                            <img src="@ImagemQrCode"
+                                 alt="QR Code para pagamento PIX" />
+                        </div>
+
+                        <p class="pix-qr-instrucao">
+                            Abra o aplicativo do seu banco e escaneie o QR Code.
+                        </p>
+                    </div>
+                }
+
+                <div class="pix-codigo-area">
+                    <label for="codigo-pix">PIX copia e cola</label>
+
+                    <textarea id="codigo-pix"
+                          class="pix-codigo"
+                          rows="4"
+                          readonly>@CodigoCopiaECola</textarea>
+
+                    <button type="button"
+                            class="btn-assinatura btn-copiar"
+                            @onclick="CopiarPix">
+
+                        <span>▣</span>
+                        Copiar código PIX
+                    </button>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(DataExpiracao))
+                {
+                    <div class="pix-expiracao">
+                        <span>◷</span>
+                        <div>
+                            <strong>Validade do PIX</strong>
+                            <p>@FormatarData(DataExpiracao)</p>
+                        </div>
+                    </div>
+                }
+
+                <div class="pix-recuperar-aviso">
+                    Se você fechar esta página, poderá voltar e usar
+                    <strong>Recuperar meu PIX</strong> para consultar a mesma cobrança,
+                    enquanto ela estiver válida.
+                </div>
+
+            </section>
+        }
+
+        <!-- CONSULTA DA ASSINATURA -->
+        <section class="assinatura-section consulta-section">
+
+            <div class="section-heading">
+                <div class="section-number">02</div>
+                <div>
+                    <h2>Situação da assinatura</h2>
+                    <p>
+                        Consulte se seu pagamento foi confirmado e se seu acesso
+                        está liberado.
+                    </p>
+                </div>
+            </div>
+
+            <button type="button"
+                    class="btn-assinatura btn-consultar"
+                    @onclick="ConsultarAssinatura"
+                    disabled="@CarregandoSituacao">
+
+                @if (CarregandoSituacao)
+                {
+                    <span class="assinatura-spinner"></span>
+                    <span>Consultando...</span>
+                }
+                else
+                {
+                    <span>Consultar</span>
+                
+                }
+
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(MensagemSituacao))
+            {
+                <div class="assinatura-alert @ClasseSituacao">
+                    <span class="alert-icon">
+                        @(ClasseSituacao == "alert-success" ? "✓" :
+                                            ClasseSituacao == "alert-warning" ? "!" : "i")
+                </span>
+                <span>@MensagemSituacao</span>
+            </div>
+                        }
+
+        </section>
+
+        <!-- RODAPÉ -->
+        <footer class="assinatura-footer">
+            <span>AGROPASTO</span>
+            <p>Gestão inteligente de pastagens e culturas anuais.</p>
+        </footer>
+
+    </div>
+
+</div>
+
+@code {
+
+    //plano
+    private decimal ValorMensal;
+    private bool CarregandoPlano = true;
+    private string MensagemPlano = "";
+
+    // =========================================
+    // ESTADOS DE CARREGAMENTO
+    // =========================================
+
+    private bool CarregandoPix;
+    private bool CarregandoSituacao;
+    private bool RecuperandoPix;
+
+    // =========================================
+    // MENSAGENS
+    // =========================================
+
+    private string MensagemPix = "";
+    private string ClassePix = "alert-info";
+
+    private string MensagemSituacao = "";
+    private string ClasseSituacao = "alert-info";
+
+    // =========================================
+    // DADOS DO CLIENTE
+    // =========================================
+
+    private string Nome = "";
+    private string CpfCnpj = "";
+
+    // =========================================
+    // DADOS DO PAGAMENTO
+    // =========================================
+
+    private string CodigoCopiaECola = "";
+    private string ImagemBase64 = "";
+    private string DataExpiracao = "";
+
+    private string Plano = "";
+    private string StatusPagamento = "";
+
+    private decimal Valor;
+
+    private string ImagemQrCode =>
+        $"data:image/png;base64,{ImagemBase64}";
+
+    // =========================================
+    // OBTER TOKEN
+    // =========================================
+
+    private async Task<string?> ObterTokenAsync()
+    {
+        var resultado =
+            await Session.VerificarSessaoDetalhada();
+
+        if (resultado != ResultadoVerificacaoSessao.Valida)
+        {
+            throw new InvalidOperationException(
+                resultado == ResultadoVerificacaoSessao.Indisponivel
+                    ? "Não foi possível verificar sua sessão."
+                    : "Sua sessão não é válida. Faça login novamente.");
+        }
+
+        var token = AuthState.AccessToken;
+
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            throw new InvalidOperationException(
+                "Token de autenticação não encontrado.");
+        }
+
+        return token;
+    }
+
+    // =========================================
+    // ENVIAR REQUISIÇÃO
+    // =========================================
+
+    private async Task<HttpResponseMessage> EnviarRequisicaoAsync(
+        HttpMethod metodo,
+        string endereco,
+        string? json = null)
+    {
+        var token = await ObterTokenAsync();
+
+        var request =
+            new HttpRequestMessage(metodo, endereco);
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+
+        if (json != null)
+        {
+            request.Content = JsonContent.Create(
+                JsonSerializer.Deserialize<JsonElement>(json));
+        }
+
+        return await Http.SendAsync(request);
+    }
+
+    // =========================================
+    // GERAR PIX
+    // =========================================
+
+    private async Task GerarPix()
+    {
+        if (CarregandoPix)
+            return;
+
+        if (string.IsNullOrWhiteSpace(Nome))
+        {
+            MensagemPix = "Informe seu nome completo.";
+            ClassePix = "alert-warning";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(CpfCnpj))
+        {
+            MensagemPix = "Informe seu CPF ou CNPJ.";
+            ClassePix = "alert-warning";
+            return;
+        }
+
+        await ProcessarPix(false);
+    }
+
+    // =========================================
+    // RECUPERAR PIX
+    // =========================================
+
+    private async Task RecuperarPix()
+    {
+        if (CarregandoPix)
+            return;
+
+        await ProcessarPix(true);
+    }
+
+    // =========================================
+    // PROCESSAR PIX
+    // =========================================
+
+    private async Task ProcessarPix(bool recuperar)
+    {
+        if (CarregandoPix)
+            return;
+
+        CarregandoPix = true;
+        RecuperandoPix = recuperar;
+
+        MensagemPix = "";
+
+        try
+        {
+            var dados = new
+            {
+                Nome = recuperar ? "" : Nome.Trim(),
+                CpfCnpj = recuperar ? "" : CpfCnpj,
+                Recuperar = recuperar
+            };
+
+            var token = await ObterTokenAsync();
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                "api/pagamentos/pix");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            request.Content = JsonContent.Create(dados);
+
+            using var response =
+                await Http.SendAsync(request);
+
+            var resposta =
+                await response.Content.ReadAsStringAsync();
+
+            using var documento =
+                JsonDocument.Parse(resposta);
+
+            var dadosResposta =
+                documento.RootElement;
+
+            if (!response.IsSuccessStatusCode)
+            {
+                string mensagem =
+                    LerTexto(dadosResposta, "mensagem");
+
+                MensagemPix =
+                    !string.IsNullOrWhiteSpace(mensagem)
+                        ? mensagem
+                        : $"Não foi possível processar o PIX. HTTP {(int)response.StatusCode}.";
+
+                ClassePix = "alert-danger";
+                return;
+            }
+
+            CodigoCopiaECola =
+                LerTexto(dadosResposta, "codigoCopiaECola");
+
+            ImagemBase64 =
+                LerTexto(dadosResposta, "imagemBase64");
+
+            DataExpiracao =
+                LerTexto(dadosResposta, "dataExpiracao");
+
+            Plano =
+                LerTexto(dadosResposta, "plano");
+
+            StatusPagamento =
+                LerTexto(dadosResposta, "status");
+
+            Valor = dadosResposta.TryGetProperty(
+                "valor",
+                out var valor)
+                    ? valor.GetDecimal()
+                    : 0;
+
+            if (string.IsNullOrWhiteSpace(CodigoCopiaECola))
+            {
+                MensagemPix =
+                    "O Backend respondeu, mas não retornou o código PIX.";
+
+                ClassePix = "alert-warning";
+                return;
+            }
+
+            MensagemPix = recuperar
+                ? "PIX recuperado com sucesso! Você está utilizando a cobrança anterior."
+                : "PIX disponibilizado com sucesso!";
+
+            ClassePix = "alert-success";
+        }
+        catch (Exception ex)
+        {
+            MensagemPix = ex.Message;
+            ClassePix = "alert-danger";
+        }
+        finally
+        {
+            CarregandoPix = false;
+            RecuperandoPix = false;
+        }
+    }
+
+    // =========================================
+    // LER TEXTO DO JSON
+    // =========================================
+
+    private string LerTexto(
+        JsonElement elemento,
+        string propriedade)
+    {
+        if (elemento.TryGetProperty(
+            propriedade,
+            out var valor))
+        {
+            return valor.ValueKind == JsonValueKind.Null
+                ? ""
+                : valor.ToString();
+        }
+
+        return "";
+    }
+
+    // =========================================
+    // FORMATAR DATA DE EXPIRAÇÃO
+    // =========================================
+
+    private string FormatarData(string data)
+    {
+        if (DateTimeOffset.TryParse(data, out var dataConvertida))
+        {
+            return dataConvertida
+                .ToLocalTime()
+                .ToString("dd/MM/yyyy HH:mm:ss");
+        }
+
+        return data;
+    }
+
+    // =========================================
+    // COPIAR PIX
+    // =========================================
+
+    private async Task CopiarPix()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "navigator.clipboard.writeText",
+                CodigoCopiaECola);
+
+            MensagemPix = "Código PIX copiado com sucesso!";
+            ClassePix = "alert-success";
+        }
+        catch
+        {
+            MensagemPix =
+                "Não foi possível copiar automaticamente. Selecione e copie o código manualmente.";
+
+            ClassePix = "alert-warning";
+        }
+    }
+
+    // =========================================
+    // CONSULTAR ASSINATURA
+    // =========================================
+
+    private async Task ConsultarAssinatura()
+    {
+        if (CarregandoSituacao)
+            return;
+
+        CarregandoSituacao = true;
+        MensagemSituacao = "";
+
+        try
+        {
+            using var response =
+                await EnviarRequisicaoAsync(
+                    HttpMethod.Get,
+                    "api/pagamentos/situacao");
+
+            var resposta =
+                await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                MensagemSituacao =
+                    $"Falha ao consultar assinatura. HTTP {(int)response.StatusCode}.";
+
+                ClasseSituacao = "alert-danger";
+                return;
+            }
+
+            using var documento =
+                JsonDocument.Parse(resposta);
+
+            var dados = documento.RootElement;
+
+            bool liberado =
+                dados.TryGetProperty(
+                    "acessoLiberado",
+                    out var acesso)
+                && acesso.ValueKind == JsonValueKind.True;
+
+            string status =
+                LerTexto(dados, "status");
+
+            if (liberado)
+            {
+                MensagemSituacao =
+                    $"Sua assinatura está ativa! Status: {status}.";
+
+                ClasseSituacao = "alert-success";
+            }
+            else
+            {
+                MensagemSituacao =
+                    $"Sua assinatura ainda não está liberada. Status: {status}.";
+
+                ClasseSituacao = "alert-warning";
+            }
+        }
+        catch (Exception ex)
+        {
+            MensagemSituacao = ex.Message;
+            ClasseSituacao = "alert-danger";
+        }
+        finally
+        {
+            CarregandoSituacao = false;
+        }
+    }
+
+
+    //plano
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarPlano();
+    }
+
+    private async Task CarregarPlano()
+    {
+        CarregandoPlano = true;
+
+        try
+        {
+            using var response = await EnviarRequisicaoAsync(
+                HttpMethod.Get,
+                "api/pagamentos/plano");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new Exception("Não foi possível consultar o valor da assinatura.");
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+
+            using var documento = JsonDocument.Parse(json);
+
+            if (documento.RootElement.TryGetProperty(
+                "valorMensal", out var valor))
+            {
+                ValorMensal = valor.GetDecimal();
+            }
+            else
+            {
+                throw new Exception("O backend não retornou o valor mensal.");
+            }
+        }
+        catch (Exception ex)
+        {
+            MensagemPlano = ex.Message;
+        }
+        finally
+        {
+            CarregandoPlano = false;
+        }
+    }
+}

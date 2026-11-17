@@ -1,0 +1,267 @@
+﻿@page "/CRIARCONTA"
+
+@using Agropasto.Caches
+@using Agropasto.Services
+@using System.Net.Mail
+
+@inject NavigationManager Navigation
+@inject SupabaseAuthService Auth
+@inject IJSRuntime JS
+
+<EditForm Model="@Usuarios" OnValidSubmit="Salvar">
+
+    <div class="criar-conta-container">
+
+        <div class="form-card">
+
+            <!-- LOGO -->
+            <div class="logo">
+                <h2>AgroPasto</h2>
+            </div>
+
+            <!-- TÍTULO -->
+            <h3 class="titulo">Criar Conta</h3>
+
+            <p class="instrucao">
+                Preencha seus dados para criar sua conta
+            </p>
+
+            <!-- NOME -->
+            <div class="form-group">
+
+                <label for="nome">
+                    Primeiro Nome
+                </label>
+
+                <InputText id="nome"
+                           @bind-Value="Usuarios.Nome"
+                           class="input"
+                           placeholder="Digite seu nome"
+                           autocomplete="given-name"
+                           maxlength="100" />
+
+            </div>
+
+            <!-- E-MAIL -->
+            <div class="form-group">
+
+                <label for="email">
+                    E-mail
+                </label>
+
+                <InputText id="email"
+                           @bind-Value="Usuarios.Email"
+                           class="input"
+                           type="email"
+                           placeholder="seuemail@email.com"
+                           autocomplete="email"
+                           maxlength="254" />
+
+            </div>
+
+            <!-- SENHA -->
+            <div class="form-group">
+
+                <label for="senha">
+                    Senha
+                </label>
+
+                <InputText id="senha"
+                           @bind-Value="Usuarios.Senha"
+                           class="input"
+                           type="password"
+                           placeholder="Digite sua senha"
+                           autocomplete="new-password" />
+
+                <small class="campo-ajuda">
+                    A senha deve possuir pelo menos 8 caracteres.
+                </small>
+
+            </div>
+
+            <!-- CONFIRMAR SENHA -->
+            <div class="form-group">
+
+                <label for="confirmarSenha">
+                    Confirmar senha
+                </label>
+
+                <InputText id="confirmarSenha"
+                           @bind-Value="Usuarios.Confirmarsenha"
+                           class="input"
+                           type="password"
+                           placeholder="Repita sua senha"
+                           autocomplete="new-password" />
+
+            </div>
+
+            <!-- BOTÃO CADASTRAR -->
+            <button type="submit"
+                    class="btn-cadastrar"
+                    disabled="@carregando">
+
+                @if (carregando)
+                {
+                    <span>Cadastrando...</span>
+                }
+                else
+                {
+                    <span>Cadastrar</span>
+                }
+
+            </button>
+
+            <!-- LOGIN -->
+            <a href="/LOGIN" class="acessar">
+                Já possui uma conta? Entrar
+            </a>
+
+        </div>
+
+    </div>
+
+</EditForm>
+
+@code {
+
+    private Usuarios Usuarios = new();
+
+    private bool carregando = false;
+
+
+    // =========================================
+    // CADASTRAR USUÁRIO
+    // =========================================
+
+    private async Task Salvar()
+    {
+        if (carregando)
+            return;
+
+        // NOME
+        if (string.IsNullOrWhiteSpace(Usuarios.Nome))
+        {
+            await MostrarMensagem("Informe seu nome.");
+            return;
+        }
+
+        // E-MAIL
+        if (string.IsNullOrWhiteSpace(Usuarios.Email))
+        {
+            await MostrarMensagem("Informe seu e-mail.");
+            return;
+        }
+
+        // SENHA
+        if (string.IsNullOrWhiteSpace(Usuarios.Senha))
+        {
+            await MostrarMensagem("Informe uma senha.");
+            return;
+        }
+
+        // TAMANHO DA SENHA
+        if (Usuarios.Senha.Length < 8)
+        {
+            await MostrarMensagem(
+                "A senha deve possuir pelo menos 8 caracteres.");
+
+            return;
+        }
+
+        // CONFIRMAR SENHA
+        if (!Confirmar())
+        {
+            await MostrarMensagem("As senhas são diferentes.");
+            return;
+        }
+
+        // NORMALIZAR DADOS
+        Usuarios.Nome = Usuarios.Nome.Trim();
+        Usuarios.Email = Usuarios.Email.Trim();
+
+        // VALIDAR FORMATO DO E-MAIL
+        if (!EmailValido(Usuarios.Email))
+        {
+            await MostrarMensagem(
+                "Informe um endereço de e-mail válido.");
+
+            return;
+        }
+
+        try
+        {
+            carregando = true;
+
+            // CADASTRAR NO SUPABASE AUTH
+            bool sucesso = await Auth.CriarConta(
+                Usuarios.Email,
+                Usuarios.Senha,
+                Usuarios.Nome);
+
+            if (sucesso)
+            {
+                await MostrarMensagem(
+                    "Conta criada com sucesso!");
+
+                Navigation.NavigateTo("/LOGIN");
+            }
+            else
+            {
+                await MostrarMensagem(
+                    "Não foi possível criar a conta. Verifique os dados e tente novamente.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await MostrarMensagem(
+                $"Erro ao criar conta: {ex.Message}");
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+
+    // =========================================
+    // VALIDAR E-MAIL
+    // =========================================
+
+    private bool EmailValido(string email)
+    {
+        try
+        {
+            var endereco = new MailAddress(email);
+
+            return endereco.Address.Equals(
+                email,
+                StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+
+    // =========================================
+    // CONFIRMAR SENHA
+    // =========================================
+
+    private bool Confirmar()
+    {
+        return !string.IsNullOrEmpty(Usuarios.Senha)
+            && Usuarios.Senha == Usuarios.Confirmarsenha;
+    }
+
+
+    // =========================================
+    // MENSAGENS
+    // =========================================
+
+    private async Task MostrarMensagem(string mensagem)
+    {
+        await JS.InvokeVoidAsync("alert", mensagem);
+    }
+
+}

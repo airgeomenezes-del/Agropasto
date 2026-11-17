@@ -1,0 +1,214 @@
+﻿
+/* =========================================
+   PÁGINA NDVI
+   Mantém a barra lateral principal visível
+   ========================================= */
+
+.ndvi-page {
+    --sidebar-width: 250px;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: var(--sidebar-width);
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    z-index: 1;
+    background: #e9ecef;
+    box-sizing: border-box;
+}
+
+/* Mapa ocupa toda a área disponível da página NDVI */
+.ndvi-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    background: #e9ecef;
+}
+
+/* =========================================
+   CABEÇALHO FLUTUANTE
+   ========================================= */
+
+
+
+/* =========================================
+   PAINEL DE CONTROLES FLUTUANTE
+   ========================================= */
+
+.ndvi-sidebar {
+    position: absolute;
+    top: 100px;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1000;
+    width: 340px;
+    max-width: calc(100% - 32px);
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+.ndvi-panel {
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+    backdrop-filter: blur(10px);
+    box-sizing: border-box;
+}
+
+    .ndvi-panel .form-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .ndvi-panel hr {
+        margin: 18px 0;
+        opacity: 0.15;
+    }
+
+/* Mensagens de status */
+.ndvi-message {
+    padding: 10px;
+    border-radius: 8px;
+    background: #f1f7f2;
+    color: #315b3b;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   RESULTADOS DE ÁREA E PERÍMETRO
+   ========================================= */
+
+.ndvi-medidas {
+    padding: 14px;
+    border-radius: 10px;
+    background: #f3f8f3;
+    border: 1px solid #d8e9d9;
+}
+
+.medida-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #dfe8df;
+    font-size: 0.9rem;
+}
+
+    .medida-item:last-child {
+        border-bottom: none;
+    }
+
+    .medida-item strong {
+        color: #176b35;
+        white-space: nowrap;
+    }
+
+/* =========================================
+   COORDENADAS SOBRE O MAPA
+   ========================================= */
+
+.ndvi-coordinates {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1000;
+    width: 320px;
+    max-width: calc(100% - 32px);
+    padding: 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+    backdrop-filter: blur(10px);
+    box-sizing: border-box;
+}
+
+    .ndvi-coordinates textarea {
+        width: 100%;
+        font-family: monospace;
+        font-size: 0.75rem;
+        box-sizing: border-box;
+    }
+
+/* =========================================
+   CONTROLES DO LEAFLET
+   ========================================= */
+
+.ndvi-map .leaflet-control-container {
+    position: relative;
+    z-index: 500;
+}
+
+/* =========================================
+   TABLETS
+   ========================================= */
+
+@media (max-width: 900px) {
+    .ndvi-page {
+        --sidebar-width: 220px;
+    }
+
+    .ndvi-sidebar {
+        width: 300px;
+    }
+
+    .ndvi-coordinates {
+        width: 280px;
+    }
+}
+
+/* =========================================
+   CELULARES
+   A barra lateral do layout pode ser recolhida
+   ========================================= */
+
+@media (max-width: 600px) {
+    .ndvi-page {
+        left: 0;
+        width: 100%;
+    }
+
+    .ndvi-topbar {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+        .ndvi-topbar h4 {
+            font-size: 1.05rem;
+        }
+
+        .ndvi-topbar span {
+            font-size: 0.75rem;
+        }
+
+    .ndvi-sidebar {
+        top: 82px;
+        left: 8px;
+        bottom: 8px;
+        width: min(320px, calc(100% - 16px));
+        max-width: calc(100% - 16px);
+    }
+
+    .ndvi-panel {
+        padding: 14px;
+    }
+
+    .ndvi-coordinates {
+        display: none;
+    }
+}

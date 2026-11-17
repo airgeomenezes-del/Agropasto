@@ -1,0 +1,280 @@
+﻿.pagina-detalhes {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 25px;
+}
+
+
+/* =====================================
+   CABEÇALHO
+   ===================================== */
+
+.cabecalho-detalhes {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+}
+
+.titulo {
+    flex: 1;
+}
+
+    .titulo h2 {
+        margin: 0;
+        color: #285943;
+        font-size: 26px;
+        align-items: center;
+        text-align: center;
+    }
+
+    .titulo p {
+        margin: 5px 0 0;
+        color: #777;
+        align-items: center;
+        text-align: center;
+    }
+
+
+/* =====================================
+   BOTÃO VOLTAR
+   ===================================== */
+
+.btn-voltar {
+    border: none;
+    background: #315b3c;
+    color: #ffffff;
+    padding: 10px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+/* HOVER */
+
+.btn-voltar:hover
+{
+    background: #256628;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+
+/* =====================================
+   AÇÕES
+   ===================================== */
+
+.acoes-topo {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-editar,
+.btn-excluir {
+    border: none;
+    color: white;
+    padding: 10px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.btn-editar {
+    background: #f0ad4e;
+}
+
+    .btn-editar:hover {
+        background: #dc952e;
+    }
+
+.btn-excluir {
+    background: #d9534f;
+}
+
+    .btn-excluir:hover {
+        background: #c9302c;
+    }
+
+
+/* =====================================
+   SEÇÕES
+   ===================================== */
+
+.secao {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+    .secao h3 {
+        margin: 0 0 18px;
+        color: #285943;
+        font-size: 18px;
+        border-bottom: 1px solid #e5ebe6;
+        padding-bottom: 10px;
+    }
+
+
+/* =====================================
+   GRID
+   ===================================== */
+
+.grid-dados {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+
+/* =====================================
+   CAMPO
+   ===================================== */
+
+.campo {
+    background: #f7faf7;
+    border: 1px solid #e4ebe5;
+    border-radius: 8px;
+    padding: 13px;
+}
+
+    .campo span {
+        display: block;
+        color: #777;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .campo strong {
+        color: #285943;
+        font-size: 16px;
+    }
+
+
+/* =====================================
+   RODAPÉ
+   ===================================== */
+
+.rodape {
+    display: flex;
+    justify-content: center;
+    padding: 15px 0 30px;
+}
+
+
+/* =====================================
+   CARREGANDO
+   ===================================== */
+
+.loading {
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #777;
+}
+
+.spinner {
+    width: 35px;
+    height: 35px;
+    border: 4px solid #dce8de;
+    border-top-color: #2e7d32;
+    border-radius: 50%;
+    animation: girar 0.8s linear infinite;
+    margin-bottom: 15px;
+}
+
+@keyframes girar {
+
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =====================================
+   SEM DADOS
+   ===================================== */
+
+.sem-dados {
+    background: white;
+    padding: 50px;
+    text-align: center;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+    .sem-dados h3 {
+        color: #285943;
+    }
+
+
+/* =====================================
+   RESPONSIVO
+   ===================================== */
+
+@media (max-width: 850px) {
+
+    .cabecalho-detalhes {
+        flex-wrap: wrap;
+    }
+
+    .titulo {
+        order: 2;
+        width: 100%;
+        text-align: center
+        
+    }
+
+    .acoes-topo {
+        order: 3;
+        width: 100%;
+    }
+
+        .acoes-topo button {
+            flex: 1;
+        }
+
+    .grid-dados {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+@media (max-width: 500px) {
+
+    .pagina-detalhes {
+        padding: 15px;
+    }
+
+    .cabecalho-detalhes {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .titulo {
+        order: 1;
+    }
+
+    .acoes-topo {
+        order: 2;
+    }
+
+    .grid-dados {
+        grid-template-columns: 1fr;
+    }
+}

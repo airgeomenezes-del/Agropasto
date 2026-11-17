@@ -1,0 +1,665 @@
+﻿
+/* =========================================================
+   PÁGINA DE ADUBAÇÃO DE CULTURAS ANUAIS
+   ========================================================= */
+.milho-page {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 30px;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #263328;
+}
+
+.milho-page *,
+.milho-page *::before,
+.milho-page *::after {
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   CABEÇALHO
+   ========================================================= */
+
+.milho-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+    .milho-header h1 {
+        margin: 5px 0 0;
+        color: #1f3d25;
+        font-size: 30px;
+        font-weight: 700;
+    }
+
+    .milho-header p {
+        margin: 8px 0 0;
+        color: #6b756d;
+        font-size: 15px;
+    }
+
+.milho-eyebrow {
+    display: inline-block;
+    color: #398343;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* =========================================================
+   CARDS
+   ========================================================= */
+
+.milho-card {
+    width: 100%;
+    margin-bottom: 25px;
+    padding: 26px;
+    background: #ffffff;
+    border: 1px solid #dfe6df;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(25, 70, 35, 0.07);
+    min-width: 0;
+}
+
+.milho-card-titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #e8ede8;
+}
+
+    .milho-card-titulo h2 {
+        margin: 0;
+        color: #214b29;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .milho-card-titulo p {
+        margin: 8px 0 0;
+        color: #707970;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+.milho-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #dff1df;
+    color: #23682b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   ALERTAS E CARREGAMENTO
+   ========================================================= */
+
+.milho-alerta {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border-radius: 9px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+    .milho-alerta.erro {
+        color: #940000;
+        background: #fff0f0;
+        border: 1px solid #efb5b5;
+    }
+
+    .milho-alerta.aviso {
+        color: #705e00;
+        background: #fff8df;
+        border: 1px solid #ead99c;
+    }
+
+.milho-carregando {
+    padding: 35px 20px;
+    text-align: center;
+    color: #667066;
+    background: #f8faf8;
+    border: 1px solid #dfe6df;
+    border-radius: 12px;
+}
+
+/* =========================================================
+   GRIDS E CAMPOS
+   ========================================================= */
+
+.milho-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    width: 100%;
+}
+
+.milho-campo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 15px;
+    background: #f8faf8;
+    border: 1px solid #dfe6df;
+    border-radius: 10px;
+}
+
+    .milho-campo label {
+        display: block;
+        margin-bottom: 8px;
+        color: #59645b;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .milho-campo input:not([type="checkbox"]),
+    .milho-campo select {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        padding: 10px 11px;
+        border: 1px solid #ccd6cc;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #263328;
+        font-family: inherit;
+        font-size: 14px;
+    }
+
+        .milho-campo input:focus,
+        .milho-campo select:focus {
+            outline: none;
+            border-color: #398343;
+            box-shadow: 0 0 0 3px rgba(57, 131, 67, 0.10);
+        }
+
+.milho-campo-check {
+    justify-content: center;
+}
+
+    .milho-campo-check label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .milho-campo-check input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #2e7d36;
+    }
+
+/* =========================================================
+   POPULAÇÃO DE PLANTAS
+   ========================================================= */
+
+.milho-populacao {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+    .milho-populacao > div {
+        padding: 17px;
+        background: #f1f7f1;
+        border: 1px solid #c8dac9;
+        border-radius: 10px;
+    }
+
+    .milho-populacao span {
+        display: block;
+        margin-bottom: 7px;
+        color: #69736a;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .milho-populacao strong {
+        display: block;
+        color: #244d2c;
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+/* =========================================================
+   SUBTÍTULOS
+   ========================================================= */
+
+.milho-subtitulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 26px 0 15px;
+}
+
+    .milho-subtitulo h3 {
+        margin: 0;
+        color: #294d31;
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .milho-subtitulo > span {
+        color: #69736a;
+        font-size: 12px;
+        text-align: right;
+    }
+
+/* =========================================================
+   FASES
+   ========================================================= */
+
+.milho-etapa {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: #398343;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+/* =========================================================
+   FERTILIZANTES DISPONÍVEIS
+   ========================================================= */
+
+.milho-fertilizantes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.milho-fertilizante {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    min-height: 65px;
+    padding: 12px;
+    background: #f8faf8;
+    border: 1px solid #dce5dc;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+    .milho-fertilizante:hover {
+        background: #eef7ee;
+        border-color: #aecaaf;
+    }
+
+    .milho-fertilizante input[type="checkbox"] {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        accent-color: #2e7d36;
+        cursor: pointer;
+    }
+
+    .milho-fertilizante span {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .milho-fertilizante strong {
+        color: #344238;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .milho-fertilizante small {
+        color: #69736a;
+        font-size: 12px;
+    }
+
+/* =========================================================
+   TABELAS
+   ========================================================= */
+
+.milho-tabela-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid #dde5dd;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.milho-tabela {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+}
+
+    .milho-tabela th {
+        padding: 13px 12px;
+        background: #eef4ee;
+        color: #3c4e40;
+        border-bottom: 1px solid #d8e2d8;
+        text-align: left;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .milho-tabela td {
+        padding: 12px;
+        color: #3d463f;
+        border-bottom: 1px solid #edf0ed;
+        vertical-align: middle;
+        font-size: 13px;
+    }
+
+    .milho-tabela tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .milho-tabela tbody tr:hover {
+        background: #f8fbf8;
+    }
+
+    .milho-tabela td input[type="number"] {
+        width: 115px;
+        max-width: 100%;
+        min-height: 38px;
+        padding: 8px;
+        border: 1px solid #ccd6cc;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #263328;
+        font-family: inherit;
+        font-size: 13px;
+    }
+
+    .milho-tabela td input:focus {
+        outline: none;
+        border-color: #398343;
+        box-shadow: 0 0 0 3px rgba(57, 131, 67, 0.10);
+    }
+
+/* =========================================================
+   RESUMO DA RECOMENDAÇÃO E DOS RESULTADOS
+   ========================================================= */
+
+.milho-resumo {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+    .milho-resumo > div {
+        min-width: 0;
+        padding: 15px;
+        background: #ffffff;
+        border: 1px solid #dce4dc;
+        border-radius: 10px;
+    }
+
+    .milho-resumo span {
+        display: block;
+        margin-bottom: 7px;
+        color: #69736a;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .milho-resumo strong {
+        display: block;
+        color: #263f2a;
+        font-size: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    .milho-resumo.nutrientes {
+        margin-top: 20px;
+    }
+
+.milho-nota {
+    margin-top: 18px;
+    padding: 14px 16px;
+    background: #f1f7f1;
+    border-left: 4px solid #398343;
+    border-radius: 6px;
+    color: #46564a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   RESULTADO DA FORMULAÇÃO
+   ========================================================= */
+
+.milho-resultado {
+    margin-top: 25px;
+    padding: 22px;
+    background: #f5f9f5;
+    border: 1px solid #cddccd;
+    border-radius: 12px;
+}
+
+    .milho-resultado h3 {
+        margin: 0 0 12px;
+        color: #244d2b;
+        font-size: 19px;
+    }
+
+    .milho-resultado > p {
+        margin: 0;
+        color: #59645b;
+        font-size: 14px;
+    }
+
+.milho-vazio {
+    margin: 15px 0 0;
+    padding: 18px;
+    color: #6b756d;
+    background: #f7f9f7;
+    border: 1px dashed #cbd7cb;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* =========================================================
+   BOTÕES
+   ========================================================= */
+
+.milho-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+    .milho-btn.principal {
+        background: #287a32;
+        color: #ffffff;
+    }
+
+        .milho-btn.principal:hover:not(:disabled) {
+            background: #216528;
+            transform: translateY(-1px);
+        }
+
+    .milho-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+.milho-card > .milho-btn {
+    margin-top: 20px;
+}
+
+.milho-acoes {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
+}
+
+    .milho-acoes .milho-btn {
+        max-width: 100%;
+    }
+
+.milho-btn-remover {
+    padding: 8px 11px;
+    border: 1px solid #edc1c1;
+    border-radius: 7px;
+    background: #fff2f2;
+    color: #a52f2f;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+    .milho-btn-remover:hover {
+        background: #ffe3e3;
+        border-color: #e5aaaa;
+    }
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 1100px) {
+    .milho-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .milho-fertilizantes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .milho-resumo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .milho-page {
+        padding: 18px;
+    }
+
+    .milho-header {
+        align-items: flex-start;
+        margin-bottom: 22px;
+    }
+
+        .milho-header h1 {
+            font-size: 25px;
+        }
+
+    .milho-card {
+        padding: 18px;
+        margin-bottom: 18px;
+        border-radius: 12px;
+    }
+
+    .milho-card-titulo {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+        .milho-card-titulo h2 {
+            font-size: 20px;
+        }
+
+    .milho-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .milho-fertilizantes {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .milho-populacao {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .milho-resumo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .milho-subtitulo {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+        .milho-subtitulo > span {
+            text-align: left;
+        }
+
+    .milho-acoes {
+        justify-content: stretch;
+    }
+
+        .milho-acoes .milho-btn,
+        .milho-card > .milho-btn {
+            width: 100%;
+        }
+
+    .milho-resultado {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 420px) {
+    .milho-page {
+        padding: 10px;
+    }
+
+    .milho-card {
+        padding: 14px;
+    }
+
+    .milho-header h1 {
+        font-size: 22px;
+    }
+
+    .milho-resumo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .milho-populacao strong {
+        font-size: 16px;
+    }
+}

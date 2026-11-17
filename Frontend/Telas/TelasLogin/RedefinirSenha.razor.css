@@ -1,0 +1,222 @@
+﻿
+/* =====================================
+   CONTAINER PRINCIPAL
+===================================== */
+
+.redefinir-container {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    background: linear-gradient( 135deg, #edf5ed, #f7faf7 );
+    box-sizing: border-box;
+}
+
+
+/* =====================================
+   CARD
+===================================== */
+
+.redefinir-card {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    padding: 40px 35px;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    box-sizing: border-box;
+}
+
+
+/* =====================================
+   LOGO
+===================================== */
+
+.redefinir-logo {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+    .redefinir-logo h2 {
+        color: #237a3b;
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0;
+        letter-spacing: -1px;
+    }
+
+
+/* =====================================
+   TÍTULO
+===================================== */
+
+.redefinir-titulo {
+    text-align: center;
+    font-size: 23px;
+    font-weight: 700;
+    color: #26352a;
+    margin-bottom: 10px;
+}
+
+
+/* =====================================
+   INSTRUÇÃO
+===================================== */
+
+.redefinir-instrucao {
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #777777;
+    margin-bottom: 30px;
+}
+
+
+/* =====================================
+   GRUPOS
+===================================== */
+
+.redefinir-grupo {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+    .redefinir-grupo label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #344238;
+        margin-bottom: 8px;
+    }
+
+
+/* =====================================
+   INPUTS
+===================================== */
+
+.redefinir-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #d8e0d9;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    color: #333333;
+    background: #ffffff;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+    .redefinir-input:focus {
+        border-color: #2e8b45;
+        box-shadow: 0 0 0 3px rgba(46, 139, 69, 0.12);
+    }
+
+    .redefinir-input::placeholder {
+        color: #a5aaa6;
+    }
+
+    .redefinir-input:disabled {
+        background: #f1f3f1;
+        cursor: not-allowed;
+    }
+
+
+/* =====================================
+   BOTÃO
+===================================== */
+
+.redefinir-botao {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: #287d3e;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+    .redefinir-botao:hover:not(:disabled) {
+        background: #1f6632;
+        transform: translateY(-1px);
+    }
+
+    .redefinir-botao:disabled {
+        background: #91b99a;
+        cursor: not-allowed;
+        opacity: 0.8;
+    }
+
+
+/* =====================================
+   ERRO
+===================================== */
+
+.redefinir-erro {
+    text-align: center;
+    margin: 25px 0;
+}
+
+    .redefinir-erro p {
+        color: #b42318;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+
+/* =====================================
+   VOLTAR AO LOGIN
+===================================== */
+
+.redefinir-voltar {
+    display: block;
+    text-align: center;
+    color: #287d3e;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    margin-top: 25px;
+    transition: color 0.2s;
+}
+
+    .redefinir-voltar:hover {
+        color: #174d27;
+        text-decoration: underline;
+    }
+
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media (max-width: 480px) {
+
+    .redefinir-container {
+        padding: 18px;
+    }
+
+    .redefinir-card {
+        padding: 32px 22px;
+        border-radius: 12px;
+    }
+
+    .redefinir-logo h2 {
+        font-size: 27px;
+    }
+
+    .redefinir-titulo {
+        font-size: 21px;
+    }
+
+    .redefinir-instrucao {
+        font-size: 13px;
+    }
+}
