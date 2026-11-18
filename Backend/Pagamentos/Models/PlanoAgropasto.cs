@@ -4,8 +4,8 @@ namespace Backend.Pagamentos.Models
     public static class PlanoAgropasto
     {
         public const string Nome = "AGROPASTO";
-
-        public const decimal ValorMensal = 22.00m;
+        
+        public const decimal ValorMensal = 20.00m;
 
         public const string Periodicidade = "MENSAL";
 
