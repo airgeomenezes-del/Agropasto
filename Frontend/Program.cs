@@ -34,7 +34,7 @@ builder.Services.AddScoped<TestarSimplexAnualService>();
 // Conexão com o Backend
 builder.Services.AddScoped(sp => new HttpClient
 {
-    BaseAddress = new Uri("http://localhost:5125/")
+    BaseAddress = new Uri("https://api.sistemaagropasto.com.br/")
 });
 
 // Serviço responsável por enviar os dados
