@@ -10,7 +10,7 @@ namespace Backend.Controllers
     [Authorize]
     [ExigirAssinatura]
     [ApiController]
-    [Route("api/relatorio-simplex-geral")]    
+    [Route("relatorio-simplex-geral")]    
     public class RelatorioSimplexGeralController : ControllerBase
     {
         private readonly RelatorioSimplexGeralPdfService _pdfService;
