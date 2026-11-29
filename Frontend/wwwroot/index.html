@@ -8,11 +8,11 @@
 
     <title>Agropasto | Gestão de Pastagens e Culturas Anuais</title>
 
+    <!-- SEO -->
     <meta name="description"
           content="Conheça o Agropasto: plataforma de gestão agrícola com análise e interpretação do solo, cálculo de calagem e gessagem e planejamento da adubação de pastagens e culturas anuais." />
 
     <meta name="robots" content="index, follow" />
-
     <meta name="author" content="Agropasto" />
 
     <link rel="canonical" href="https://sistemaagropasto.com.br/" />
@@ -27,8 +27,8 @@
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="Agropasto" />
 
-    <!-- Ícone -->
-    <link rel="icon" type="image/png" href="Nexuss.png"  sizes="1024x1024" />
+    <!-- Ícone do site -->
+    <link rel="icon" type="image/png" href="Nexuss.png" />
 
     <!-- Estilos -->
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -56,51 +56,8 @@
 
 <body>
 
+    <!-- Aplicação Blazor -->
     <div id="app">
-
-        <!-- Conteúdo institucional disponível no HTML inicial -->
-        <main>
-
-            <h1>
-                Agropasto: Gestão Inteligente de Pastagens e Culturas Anuais
-            </h1>
-
-            <p>
-                O Agropasto é uma plataforma de gestão agrícola que reúne
-                ferramentas para análise e interpretação do solo, correção
-                da fertilidade, calagem, gessagem e planejamento da adubação
-                de pastagens e culturas anuais.
-            </p>
-
-            <section>
-                <h2>Gestão e adubação de pastagens</h2>
-                <p>
-                    Ferramentas para interpretação da análise de solo,
-                    recomendação de calagem e gessagem e planejamento
-                    da adubação de áreas destinadas à produção de forragem.
-                </p>
-            </section>
-
-            <section>
-                <h2>Planejamento de culturas anuais</h2>
-                <p>
-                    Recursos para auxiliar no planejamento da correção
-                    do solo e da adubação de culturas como milho, soja,
-                    feijão, arroz e outras culturas agrícolas.
-                </p>
-            </section>
-
-            <section>
-                <h2>Ferramentas de gestão agrícola</h2>
-                <p>
-                    Cadastro e interpretação de análises de solo,
-                    formulação de fertilizantes, cálculo de calagem
-                    e gessagem, delimitação de áreas por imagens
-                    de satélite e emissão de relatórios.
-                </p>
-            </section>
-
-        </main>
 
         <!-- Apresentação visual original -->
         <div class="loading-logo">
@@ -110,23 +67,24 @@
         <div class="loading-heartbeat">
             <svg viewBox="0 0 500 100" preserveAspectRatio="none">
                 <polyline points="
-                0,50 80,50 100,50 115,20
-                130,80 145,50 170,50 185,50
-                200,35 215,65 230,50 300,50
-                320,50 335,15 350,85 365,50 500,50
-            " />
+                    0,50 80,50 100,50 115,20
+                    130,80 145,50 170,50 185,50
+                    200,35 215,65 230,50 300,50
+                    320,50 335,15 350,85 365,50 500,50
+                " />
             </svg>
         </div>
 
     </div>
 
-
+    <!-- Erros do Blazor -->
     <div id="blazor-error-ui">
         An unhandled error has occurred.
         <a href="." class="reload">Reload</a>
         <span class="dismiss">🗙</span>
     </div>
 
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="js/ndvi.js"></script>
     <script src="js/download.js"></script>
