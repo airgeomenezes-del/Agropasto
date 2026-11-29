@@ -843,7 +843,83 @@
         line-height: 1.9;
     }
 
+/* =========================================
+   PERGUNTAS FREQUENTES - FAQ
+========================================= */
 
+.faq-section {
+    padding: 90px 25px;
+    background: #fff;
+}
+
+.faq-container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.faq-heading {
+    max-width: 680px;
+    text-align: center;
+    margin: 0 auto 45px;
+}
+
+    .faq-heading h2 {
+        color: var(--green-dark);
+        font-size: 36px;
+        line-height: 1.25;
+        letter-spacing: -1px;
+        margin: 15px 0;
+    }
+
+    .faq-heading p {
+        color: var(--text-muted);
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+.faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.faq-item {
+    background: #fff;
+    border: 1px solid #e5ece6;
+    border-radius: 10px;
+    padding: 21px 24px;
+    transition: .25s;
+}
+
+    .faq-item:hover {
+        border-color: #b8d2bd;
+        box-shadow: 0 8px 22px rgba(28, 67, 41, .06);
+    }
+
+.faq-question {
+    color: var(--green-dark);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.faq-answer {
+    color: #718076;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 12px 0 0;
+}
+
+    .faq-answer a {
+        color: var(--green);
+        font-weight: 700;
+    }
+
+        .faq-answer a:hover {
+            color: var(--green-dark);
+            text-decoration: underline;
+        }
 
 /* =========================================
    ASSINATURA AGROPASTO
@@ -1039,24 +1115,6 @@
 }
 
 /* =========================================
-   AJUSTES GERAIS DE LINKS E INTERAÇÃO
-========================================= */
-
-.home-page a {
-    transition: color .2s, background .2s, border-color .2s, transform .2s;
-}
-
-    .home-page a:focus-visible {
-        outline: 3px solid #65a878;
-        outline-offset: 4px;
-    }
-
-.home-page section[id] {
-    scroll-margin-top: 20px;
-}
-
-
-/* =========================================
    CHAMADA FINAL
 ========================================= */
 
@@ -1178,6 +1236,43 @@
 }
 
 /* =========================================
+   LINKS, FOCO E ACESSIBILIDADE
+========================================= */
+
+.home-page a {
+    transition: color .2s, background .2s, border-color .2s, transform .2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+    .home-page a:focus-visible,
+    .home-page button:focus-visible {
+        outline: 3px solid #65a878;
+        outline-offset: 4px;
+        border-radius: 5px;
+    }
+
+.home-page img {
+    max-width: 100%;
+}
+
+.home-page section[id] {
+    scroll-margin-top: 25px;
+}
+
+/* Respeita a preferência por movimento reduzido */
+
+@media (prefers-reduced-motion: reduce) {
+    .home-page *,
+    .home-page *::before,
+    .home-page *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* =========================================
    RESPONSIVIDADE - TABLETS
 ========================================= */
 
@@ -1205,6 +1300,22 @@
 
     .pricing-section {
         padding: 85px 25px;
+    }
+
+    .faq-section {
+        padding: 80px 25px;
+    }
+
+    .faq-heading h2 {
+        font-size: 32px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(36px, 5vw, 52px);
+    }
+
+    .floating-card {
+        right: 0;
     }
 }
 
@@ -1269,6 +1380,7 @@
     .hero-content h1 {
         font-size: 43px;
         letter-spacing: -1.7px;
+        line-height: 1.15;
     }
 
     .hero-description {
@@ -1281,6 +1393,11 @@
 
     .hero-visual {
         padding: 10px 5px 30px;
+        max-width: 100%;
+    }
+
+    .hero-image-grid {
+        padding: 10px;
     }
 
     .hero-image {
@@ -1292,8 +1409,9 @@
     }
 
     .floating-card {
-        right: -5px;
+        right: 0;
         padding: 10px 12px;
+        max-width: 220px;
     }
 
     .areas-section,
@@ -1395,6 +1513,38 @@
         font-size: 13px;
     }
 
+    /* FAQ */
+
+    .faq-section {
+        padding: 65px 19px;
+    }
+
+    .faq-heading {
+        margin-bottom: 30px;
+    }
+
+        .faq-heading h2 {
+            font-size: 28px;
+        }
+
+        .faq-heading p {
+            font-size: 13px;
+        }
+
+    .faq-item {
+        padding: 18px;
+    }
+
+    .faq-question {
+        font-size: 14px;
+    }
+
+    .faq-answer {
+        font-size: 12px;
+    }
+
+    /* CHAMADA FINAL */
+
     .cta-section {
         padding: 60px 20px;
     }
@@ -1407,6 +1557,8 @@
         font-size: 9px;
         line-height: 1.7;
     }
+
+    /* RODAPÉ */
 
     .home-footer {
         padding: 35px 20px 20px;
@@ -1517,7 +1669,29 @@
         font-size: 25px;
     }
 
-    /* ASSINATURA - CELULARES PEQUENOS */
+    /* FAQ */
+
+    .faq-section {
+        padding: 55px 14px;
+    }
+
+    .faq-heading h2 {
+        font-size: 25px;
+    }
+
+    .faq-item {
+        padding: 15px;
+    }
+
+    .faq-question {
+        font-size: 13px;
+    }
+
+    .faq-answer {
+        font-size: 11px;
+    }
+
+    /* ASSINATURA */
 
     .pricing-section {
         padding: 60px 14px;
@@ -1541,5 +1715,10 @@
 
     .pricing-benefits li {
         font-size: 11px;
+    }
+
+    .floating-card {
+        max-width: 190px;
+        padding: 9px;
     }
 }
