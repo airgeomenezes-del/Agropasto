@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -9,7 +8,7 @@
     <base href="/" />
 
     <!-- Título e SEO -->
-    <title>Agropasto | Gestão Inteligente de Pastagens e Culturas Anuais</title>
+    <title>Agropasto | Sistema de Gestão Agrícola, Pastagens e Culturas Anuais</title>
 
     <meta name="description"
           content="Conheça o Agropasto: plataforma de gestão agrícola com análise e interpretação do solo, cálculo de calagem e gessagem e planejamento da adubação de pastagens e culturas anuais." />
@@ -46,6 +45,10 @@
     <link rel="stylesheet"
           href="css/app.css" />
 
+    <!-- Estilos da página inicial (global, para funcionar antes e depois do Blazor carregar) -->
+    <link rel="stylesheet"
+          href="css/home.css" />
+
     <link href="Agropasto.styles.css" rel="stylesheet" />
 
     <!-- Leaflet -->
@@ -62,7 +65,12 @@
             "operatingSystem": "Web",
             "description": "Plataforma de gestão agrícola com ferramentas para análise e interpretação do solo, correção da fertilidade, calagem, gessagem e planejamento da adubação de pastagens e culturas anuais.",
             "url": "https://sistemaagropasto.com.br/",
-            "inLanguage": "pt-BR"
+            "inLanguage": "pt-BR",
+            "offers": {
+                "@type": "Offer",
+                "price": "20.00",
+                "priceCurrency": "BRL"
+            }
         }
     </script>
 
@@ -70,55 +78,768 @@
 
 <body>
 
-    <!-- Aplicação Blazor -->
+    <!-- Aplicação Blazor: tudo aqui dentro é substituído quando o Blazor carrega -->
     <div id="app">
-        <main class="seo-landing">
+
+        <!-- Tela de carregamento (usada nas rotas que não são a página inicial) -->
+        <div id="static-loading" style="display:none">
             <div class="loading-logo">
-                <img src="Nexuss.png" alt="Logo do Agropasto" />
+                <img src="Nexuss.png" alt="Agropasto" />
             </div>
 
             <div class="loading-heartbeat">
-                <!-- mantenha seu SVG aqui -->
+                <svg viewBox="0 0 500 100" preserveAspectRatio="none">
+                    <polyline points="
+                        0,50
+                        80,50
+                        100,50
+                        115,20
+                        130,80
+                        145,50
+                        170,50
+                        185,50
+                        200,35
+                        215,65
+                        230,50
+                        300,50
+                        320,50
+                        335,15
+                        350,85
+                        365,50
+                        500,50
+                    " />
+                </svg>
             </div>
+        </div>
 
-            <h1>Agropasto: gestão de pastagens e culturas anuais</h1>
-            <p>
-                Sistema online para análise e interpretação do solo, cálculo de calagem
-                e gessagem e planejamento da adubação de pastagens e culturas anuais.
-            </p>
+        <!-- Página inicial estática (cópia da Home.razor) -->
+        <div id="static-home" class="home-page">
 
-            <section>
-                <h2>Interpretação da análise de solo</h2>
-                <p>
-                    Informe os resultados do laudo e veja a classificação de pH, fósforo,
-                    potássio, matéria orgânica, saturação por bases e outros parâmetros.
-                </p>
-            </section>
+            <header class="home-header">
+                <div class="header-container">
 
-            <section>
-                <h2>Cálculo de calagem e gessagem</h2>
-                <p>
-                    Calcule a necessidade de calcário pelo método da saturação por bases
-                    e a dose de gesso agrícola para a sua área.
-                </p>
-            </section>
+                    <a href="/" class="brand" aria-label="Agropasto - Página inicial">
+                        <div class="brand-icon">A</div>
+                        <div class="brand-text">
+                            <strong>AGROPASTO</strong>
+                            <span>GESTÃO INTELIGENTE</span>
+                        </div>
+                    </a>
 
-            <section>
-                <h2>Adubação de pastagens e culturas anuais</h2>
-                <p>
-                    Planeje a adubação de acordo com a cultura, a meta de produtividade
-                    e a fertilidade do solo.
-                </p>
-            </section>
+                    <nav class="desktop-nav" aria-label="Navegação principal">
+                        <a href="#inicio">Início</a>
+                        <a href="#solucoes">Soluções</a>
+                        <a href="#funcionalidades">Funcionalidades</a>
+                        <a href="#perguntas">Dúvidas frequentes</a>
+                        <a href="#assinatura">Planos</a>
+                        <a href="#sobre">Sobre</a>
+                    </nav>
 
-            <p>Carregando o sistema…</p>
-        </main>
+                    <div class="header-actions">
+                        <a href="/LOGIN" class="login-link">Entrar</a>
+                        <a href="/CRIARCONTA" class="register-button">
+                            Criar conta
+                        </a>
+                    </div>
+
+                </div>
+            </header>
+
+            <main>
+
+                <!-- APRESENTAÇÃO PRINCIPAL -->
+                <section class="hero-section" id="inicio">
+                    <div class="hero-container">
+
+                        <div class="hero-content">
+
+                            <div class="hero-label">
+                                <span class="status-dot"></span>
+                                TECNOLOGIA APLICADA AO AGRONEGÓCIO
+                            </div>
+
+                            <h1>
+                                Sistema de gestão agrícola para
+                                <span>pastagens e</span>
+                                culturas anuais.
+                            </h1>
+
+                            <p class="hero-description">
+                                O Agropasto é uma plataforma de gestão agrícola
+                                que reúne ferramentas para análise e interpretação
+                                do solo, cálculo de calagem e gessagem, planejamento
+                                da adubação e gestão da fertilidade em áreas de
+                                pastagens e culturas anuais.
+                            </p>
+
+                            <div class="hero-buttons">
+                                <a href="/LOGIN" class="primary-button">
+                                    Teste Grátis
+                                </a>
+
+                                <a href="#solucoes" class="secondary-button">
+                                    Conhecer soluções
+                                </a>
+                            </div>
+
+                            <div class="hero-footer">
+                                <div class="hero-footer-icon">✓</div>
+                                <span>
+                                    Tecnologia e conhecimento agronômico
+                                    a serviço da produção rural.
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="hero-visual">
+
+                            <div class="hero-image-grid">
+
+                                <div class="hero-image pasture-image"
+                                     role="img"
+                                     aria-label="Área rural com pastagem destinada à produção pecuária">
+                                    <div class="image-overlay">
+                                        <span>PECUÁRIA</span>
+                                        <h3>Gestão de pastagens</h3>
+                                    </div>
+                                </div>
+
+                                <div class="hero-image crops-image"
+                                     role="img"
+                                     aria-label="Área agrícola com culturas anuais">
+                                    <div class="image-overlay">
+                                        <span>AGRICULTURA</span>
+                                        <h3>Culturas anuais</h3>
+                                    </div>
+                                </div>
+
+                                <div class="hero-image-footer">
+                                    <div class="hero-image-logo">A</div>
+                                    <div>
+                                        <strong>AGROPASTO</strong>
+                                        <span>Gestão inteligente da produção rural</span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ÁREAS DE ATUAÇÃO -->
+                <section class="areas-section" id="solucoes">
+                    <div class="section-container">
+
+                        <div class="section-heading">
+                            <span class="section-label">ÁREAS DE ATUAÇÃO</span>
+
+                            <h2>
+                                Gestão da fertilidade do solo para diferentes
+                                sistemas de produção.
+                            </h2>
+
+                            <p>
+                                Conheça ferramentas digitais para auxiliar na
+                                interpretação da análise de solo, correção da
+                                fertilidade e planejamento da adubação de
+                                pastagens e culturas agrícolas.
+                            </p>
+                        </div>
+
+                        <div class="areas-grid">
+
+                            <article class="area-card">
+
+                                <div class="area-image pasture-area-image"
+                                     role="img"
+                                     aria-label="Pastagem utilizada na produção pecuária">
+                                    <span class="area-tag">PECUÁRIA</span>
+                                </div>
+
+                                <div class="area-content">
+
+                                    <div class="area-icon">♧</div>
+
+                                    <h3>Gestão e adubação de pastagens</h3>
+
+                                    <p>
+                                        Recursos para avaliar a fertilidade do solo,
+                                        planejar a correção e organizar a adubação
+                                        de áreas destinadas à produção de forragem.
+                                    </p>
+
+                                    <ul>
+                                        <li>Cadastro e interpretação de análises de solo</li>
+                                        <li>Cálculo de calagem e gessagem</li>
+                                        <li>Planejamento da adubação de pastagens</li>
+                                    </ul>
+
+                                    <a href="/LOGIN" class="area-link">
+                                        Conhecer ferramentas →
+                                    </a>
+
+                                </div>
+                            </article>
+
+                            <article class="area-card">
+
+                                <div class="area-image annual-area-image"
+                                     role="img"
+                                     aria-label="Lavoura agrícola com culturas anuais">
+                                    <span class="area-tag">AGRICULTURA</span>
+                                </div>
+
+                                <div class="area-content">
+
+                                    <div class="area-icon annual-icon">✳</div>
+
+                                    <h3>Gestão de culturas anuais</h3>
+
+                                    <p>
+                                        Ferramentas para auxiliar no planejamento
+                                        da correção do solo e da adubação, considerando
+                                        as exigências nutricionais das culturas agrícolas.
+                                    </p>
+
+                                    <ul>
+                                        <li>Milho, soja, feijão, arroz e outras culturas</li>
+                                        <li>Planejamento da adubação</li>
+                                        <li>Formulação e otimização de fertilizantes</li>
+                                    </ul>
+
+                                    <a href="/LOGIN" class="area-link">
+                                        Conhecer ferramentas →
+                                    </a>
+
+                                </div>
+                            </article>
+
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- FUNCIONALIDADES -->
+                <section class="features-section" id="funcionalidades">
+                    <div class="section-container">
+
+                        <div class="section-heading">
+                            <span class="section-label">RECURSOS DA PLATAFORMA</span>
+
+                            <h2>
+                                Ferramentas digitais para análise de solo,
+                                correção e planejamento agrícola.
+                            </h2>
+
+                            <p>
+                                Organize análises de solo, calcule a necessidade
+                                de correção, planeje a adubação e delimite áreas
+                                rurais utilizando os recursos do Agropasto.
+                            </p>
+                        </div>
+
+                        <div class="features-grid">
+
+                            <article class="feature-card">
+                                <div class="feature-icon green-icon">⌁</div>
+
+                                <h3>Análise e interpretação de solo</h3>
+
+                                <p>
+                                    Cadastre análises de solo, organize resultados
+                                    e interprete atributos químicos e físicos
+                                    relacionados à fertilidade do solo.
+                                </p>
+
+                                <a href="/LOGIN">Acessar ferramenta →</a>
+                            </article>
+
+                            <article class="feature-card">
+                                <div class="feature-icon orange-icon">♧</div>
+
+                                <h3>Calagem e gessagem</h3>
+
+                                <p>
+                                    Calcule as necessidades de calagem e gessagem
+                                    para auxiliar no planejamento da correção
+                                    da fertilidade do solo em pastagens e
+                                    culturas anuais.
+                                </p>
+
+                                <a href="/LOGIN">Acessar ferramenta →</a>
+                            </article>
+
+                            <article class="feature-card">
+                                <div class="feature-icon blue-icon">✳</div>
+
+                                <h3>Planejamento e formulação da adubação</h3>
+
+                                <p>
+                                    Planeje a adubação e otimize combinações
+                                    de fertilizantes considerando as necessidades
+                                    nutricionais das culturas e os custos dos produtos.
+                                </p>
+
+                                <a href="/LOGIN">Acessar ferramenta →</a>
+                            </article>
+
+                            <article class="feature-card">
+                                <div class="feature-icon purple-icon">⌖</div>
+
+                                <h3>Delimitação de áreas rurais</h3>
+
+                                <p>
+                                    Utilize mapas com imagens de satélite para
+                                    desenhar polígonos, delimitar propriedades
+                                    e calcular a área de talhões rurais.
+                                </p>
+
+                                <a href="/LOGIN">Acessar ferramenta →</a>
+                            </article>
+
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ETAPAS DA GESTÃO -->
+                <section class="management-section">
+                    <div class="section-container">
+
+                        <div class="section-heading">
+                            <span class="section-label">GESTÃO AGRONÔMICA</span>
+
+                            <h2>
+                                Da análise do solo ao planejamento da adubação.
+                            </h2>
+
+                            <p>
+                                Organize informações importantes para auxiliar
+                                no manejo da fertilidade do solo e no planejamento
+                                das áreas de produção agropecuária.
+                            </p>
+                        </div>
+
+                        <div class="management-steps">
+
+                            <div class="management-step">
+                                <div class="step-number">01</div>
+                                <div class="step-icon">⌁</div>
+                                <h3>Analise</h3>
+                                <p>
+                                    Registre os resultados da análise de solo
+                                    e conheça as condições de fertilidade
+                                    da área de produção.
+                                </p>
+                            </div>
+
+                            <div class="step-connector"></div>
+
+                            <div class="management-step">
+                                <div class="step-number">02</div>
+                                <div class="step-icon">♧</div>
+                                <h3>Corrija</h3>
+                                <p>
+                                    Planeje a correção do solo por meio
+                                    dos cálculos de calagem e gessagem.
+                                </p>
+                            </div>
+
+                            <div class="step-connector"></div>
+
+                            <div class="management-step">
+                                <div class="step-number">03</div>
+                                <div class="step-icon">✳</div>
+                                <h3>Adube</h3>
+                                <p>
+                                    Planeje a adubação e formule combinações
+                                    de fertilizantes para pastagens
+                                    e culturas anuais.
+                                </p>
+                            </div>
+
+                            <div class="step-connector"></div>
+
+                            <div class="management-step">
+                                <div class="step-number">04</div>
+                                <div class="step-icon">⌖</div>
+                                <h3>Delimite</h3>
+                                <p>
+                                    Desenhe áreas no mapa e consulte
+                                    o tamanho de propriedades e talhões.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- BENEFÍCIOS -->
+                <section class="benefits-section" id="sobre">
+                    <div class="benefits-container">
+
+                        <div class="benefits-content">
+
+                            <span class="section-label">POR QUE AGROPASTO?</span>
+
+                            <h2>
+                                Mais organização.
+                                <span>Mais precisão.</span>
+                                Melhores decisões.
+                            </h2>
+
+                            <p>
+                                O Agropasto reúne ferramentas digitais de apoio
+                                à gestão agrícola, à fertilidade do solo e
+                                ao planejamento da produção agropecuária.
+                            </p>
+
+                            <div class="benefit-list">
+
+                                <div>
+                                    <span>✓</span>
+                                    Centralização das informações agrícolas
+                                </div>
+
+                                <div>
+                                    <span>✓</span>
+                                    Cadastro e interpretação de análises de solo
+                                </div>
+
+                                <div>
+                                    <span>✓</span>
+                                    Cálculos de calagem e gessagem
+                                </div>
+
+                                <div>
+                                    <span>✓</span>
+                                    Planejamento e formulação da adubação
+                                </div>
+
+                                <div>
+                                    <span>✓</span>
+                                    Cálculo da área de propriedades e talhões
+                                </div>
+
+                                <div>
+                                    <span>✓</span>
+                                    Emissão de relatórios em PDF
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="benefits-visual">
+
+                            <div class="benefits-circle circle-one"></div>
+                            <div class="benefits-circle circle-two"></div>
+
+                            <div class="benefits-message">
+                                <span>AGROPASTO</span>
+
+                                <div class="benefits-leaf">♧</div>
+
+                                <h3>
+                                    Tecnologia e conhecimento
+                                    para transformar a produção rural.
+                                </h3>
+
+                                <p>
+                                    Pastagens e culturas anuais
+                                    em uma plataforma integrada.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- SOBRE A PLATAFORMA -->
+                <section class="about-section">
+                    <div class="about-container">
+
+                        <span class="section-label">NOSSA PROPOSTA</span>
+
+                        <h2>
+                            Conhecimento agronômico aliado à tecnologia.
+                        </h2>
+
+                        <p>
+                            O Agropasto é um sistema de gestão agrícola desenvolvido
+                            para integrar ferramentas de análise e interpretação
+                            de solo, cálculo de calagem e gessagem, planejamento
+                            da adubação e delimitação de áreas rurais.
+
+                            A plataforma atende atividades relacionadas à gestão
+                            de pastagens e culturas anuais, oferecendo recursos
+                            digitais para organizar informações e auxiliar
+                            produtores rurais e profissionais do agronegócio
+                            no planejamento e na tomada de decisões.
+                        </p>
+
+                    </div>
+                </section>
+
+                <!-- PERGUNTAS FREQUENTES -->
+                <section class="faq-section" id="perguntas">
+                    <div class="section-container">
+
+                        <div class="section-heading">
+                            <span class="section-label">DÚVIDAS FREQUENTES</span>
+
+                            <h2>
+                                Conheça melhor o sistema Agropasto.
+                            </h2>
+
+                            <p>
+                                Tire suas dúvidas sobre as ferramentas de gestão
+                                agrícola, análise de solo, correção e planejamento
+                                da adubação disponíveis na plataforma.
+                            </p>
+                        </div>
+
+                        <div class="faq-list">
+
+                            <article class="faq-item">
+                                <h3>O que é o Agropasto?</h3>
+                                <p>
+                                    O Agropasto é um sistema de gestão agrícola
+                                    que reúne ferramentas para análise e
+                                    interpretação de solo, cálculo de calagem
+                                    e gessagem, planejamento da adubação e
+                                    gestão de pastagens e culturas anuais.
+                                </p>
+                            </article>
+
+                            <article class="faq-item">
+                                <h3>O Agropasto possui ferramentas para gestão de pastagens?</h3>
+                                <p>
+                                    Sim. A plataforma oferece recursos para
+                                    interpretar análises de solo, calcular
+                                    necessidades de correção e planejar a
+                                    adubação de áreas destinadas à produção
+                                    de forragem.
+                                </p>
+                            </article>
+
+                            <article class="faq-item">
+                                <h3>É possível planejar a adubação de culturas anuais?</h3>
+                                <p>
+                                    Sim. O Agropasto possui ferramentas de
+                                    planejamento da adubação para culturas
+                                    como milho, soja, feijão, arroz e outras
+                                    culturas agrícolas disponíveis no sistema.
+                                </p>
+                            </article>
+
+                            <article class="faq-item">
+                                <h3>O sistema realiza cálculos de calagem e gessagem?</h3>
+                                <p>
+                                    Sim. O sistema possui ferramentas para
+                                    calcular as necessidades de calagem e
+                                    gessagem, auxiliando no planejamento
+                                    da correção da fertilidade do solo.
+                                </p>
+                            </article>
+
+                            <article class="faq-item">
+                                <h3>Posso cadastrar e interpretar análises de solo?</h3>
+                                <p>
+                                    Sim. É possível cadastrar análises de solo,
+                                    organizar os resultados e utilizar as
+                                    ferramentas de interpretação disponíveis
+                                    na plataforma.
+                                </p>
+                            </article>
+
+                            <article class="faq-item">
+                                <h3>O Agropasto permite calcular áreas rurais?</h3>
+                                <p>
+                                    Sim. A plataforma possui uma ferramenta
+                                    de delimitação de áreas por meio de mapas
+                                    com imagens de satélite, permitindo desenhar
+                                    polígonos e calcular suas áreas.
+                                </p>
+                            </article>
+
+                            <article class="faq-item">
+                                <h3>Quanto custa a assinatura do Agropasto?</h3>
+                                <p>
+                                    O plano mensal do Agropasto custa R$ 20,00
+                                    por mês e oferece acesso às ferramentas
+                                    disponibilizadas na plataforma.
+                                </p>
+                            </article>
+
+                            <article class="faq-item">
+                                <h3>Como criar uma conta no Agropasto?</h3>
+                                <p>
+                                    Para começar, acesse a opção Criar conta
+                                    na página inicial, realize seu cadastro
+                                    e siga as orientações para acessar
+                                    a plataforma.
+                                </p>
+                            </article>
+
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ASSINATURA AGROPASTO -->
+                <section class="pricing-section" id="assinatura">
+                    <div class="pricing-container">
+
+                        <div class="pricing-heading">
+                            <span class="section-label">PLANOS E ASSINATURA</span>
+
+                            <h2>
+                                Tecnologia para sua produção,
+                                <span>em um só plano.</span>
+                            </h2>
+
+                            <p>
+                                Tenha acesso às ferramentas de gestão agrícola
+                                do Agropasto com uma assinatura simples e acessível.
+                            </p>
+                        </div>
+
+                        <article class="pricing-card">
+
+                            <div class="pricing-card-header">
+                                <span class="pricing-tag">PLANO AGROPASTO</span>
+                                <div class="pricing-icon">🌱</div>
+                            </div>
+
+                            <h3>Plano Mensal</h3>
+
+                            <p class="pricing-description">
+                                Recursos para auxiliar no planejamento
+                                e na gestão da fertilidade do solo.
+                            </p>
+
+                            <div class="pricing-value">
+                                <span>R$</span>
+                                <strong>20,00</strong>
+                                <small>/ mês</small>
+                            </div>
+
+                            <div class="pricing-divider"></div>
+
+                            <ul class="pricing-benefits">
+                                <li>✓ Análise e interpretação de solo</li>
+                                <li>✓ Correção de solo: calagem e gessagem</li>
+                                <li>✓ Planejamento da adubação</li>
+                                <li>✓ Gestão de pastagens e culturas anuais</li>
+                                <li>✓ Delimitação de áreas por satélite</li>
+                                <li>✓ Relatórios e ferramentas da plataforma</li>
+                            </ul>
+
+                        </article>
+
+                        <p class="pricing-observation">
+                            Para contratar, entre na sua conta ou crie seu cadastro.
+                        </p>
+
+                    </div>
+                </section>
+
+                <!-- CHAMADA FINAL -->
+                <section class="cta-section">
+                    <div class="cta-container">
+
+                        <span>
+                            SUA PRODUÇÃO MERECE UMA GESTÃO INTELIGENTE
+                        </span>
+
+                        <h2>
+                            Leve mais tecnologia para suas pastagens
+                            e culturas anuais.
+                        </h2>
+
+                        <div class="hero-buttons">
+                            <a href="/CRIARCONTA" class="primary-button">
+                                Criar minha conta
+                            </a>
+
+                            <a href="/LOGIN" class="secondary-button">
+                                Já tenho uma conta
+                            </a>
+                        </div>
+
+                    </div>
+                </section>
+
+            </main>
+
+            <!-- RODAPÉ -->
+            <footer class="home-footer">
+                <div class="footer-container">
+
+                    <div class="footer-main">
+
+                        <a href="/" class="brand footer-brand"
+                           aria-label="Agropasto - Página inicial">
+
+                            <div class="brand-icon">A</div>
+
+                            <div class="brand-text">
+                                <strong>AGROPASTO</strong>
+                                <span>GESTÃO INTELIGENTE</span>
+                            </div>
+                        </a>
+
+                        <p>
+                            Sistema de gestão agrícola para pastagens,
+                            culturas anuais e fertilidade do solo.
+                        </p>
+
+                    </div>
+
+                    <div class="footer-links">
+                        <a href="#inicio">Início</a>
+                        <a href="#solucoes">Soluções</a>
+                        <a href="#funcionalidades">Funcionalidades</a>
+                        <a href="#perguntas">Dúvidas frequentes</a>
+                        <a href="#assinatura">Planos</a>
+                        <a href="/LOGIN">Entrar</a>
+                        <a href="/CRIARCONTA">Criar conta</a>
+                    </div>
+
+                    <div class="footer-copy">
+                        © 2026 Agropasto.
+                        Todos os direitos reservados.
+                    </div>
+
+                </div>
+
+            </footer>
+
+        </div>
+
+        <!-- Fora da página inicial (/LOGIN, /CRIARCONTA etc.), mostra só o carregamento -->
+        <script>
+            (function () {
+                var caminho = location.pathname.toLowerCase();
+                if (caminho !== "/" && caminho !== "/index.html") {
+                    document.getElementById("static-home").style.display = "none";
+                    document.getElementById("static-loading").style.display = "block";
+                }
+            })();
+        </script>
+
     </div>
 
     <!-- Mensagem de erro do Blazor -->
     <div id="blazor-error-ui">
-        An unhandled error has occurred.
-        <a href="." class="reload">Reload</a>
+        Ocorreu um erro inesperado.
+        <a href="." class="reload">Recarregar</a>
         <span class="dismiss">🗙</span>
     </div>
 
