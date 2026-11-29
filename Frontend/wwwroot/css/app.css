@@ -151,13 +151,14 @@ code {
     text-align: center;
 }
 
+    /* Logo e animação ocupam a primeira tela; o texto fica logo abaixo */
     .seo-landing .loading-logo {
-        margin-top: 5vh;
+        margin-top: 25vh;
     }
 
     .seo-landing h1 {
         font-size: 1.75rem;
-        margin-top: 1rem;
+        margin-top: 45vh;
     }
 
     .seo-landing h2 {
