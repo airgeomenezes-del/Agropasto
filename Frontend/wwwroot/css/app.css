@@ -173,6 +173,16 @@ code {
         animation: heartbeat 2s linear infinite;
     }
 
+.seo-landing {
+    max-width: 720px;
+    margin: 2rem auto;
+    padding: 0 16px;
+    text-align: center;
+}
+
+    .seo-landing section {
+        margin-top: 1.5rem;
+    }
 
 @keyframes heartbeat {
     0% {
