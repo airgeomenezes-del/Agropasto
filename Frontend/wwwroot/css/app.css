@@ -174,22 +174,6 @@ code {
     }
 
 
-/* Conteúdo institucional acessível no HTML inicial */
-.seo-prerender {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
-
-
-
-
 @keyframes heartbeat {
     0% {
         stroke-dashoffset: 600;
