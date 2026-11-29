@@ -41,12 +41,17 @@
     <Content Remove="Telas\Pages\Weather.razor" />
     <Content Remove="Telas\Simplex\Component.razor" />
     <Content Remove="Telas\Simplex\SimplexAnual\Component.razor" />
+    <Content Remove="wwwroot\ApresentacaoInicial.css" />
     <Content Remove="wwwroot\css\Inicio.css" />
   </ItemGroup>
 
   <ItemGroup>
     <None Remove="Telas\Pages\AnaliseSoloCorrecao\ConsultarCliente.razor.css" />
     <None Remove="Telas\Pages\AnaliseSoloCorrecao\SelecionarAnaliseParaInterpretar.razor.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="wwwroot\css\ApresentacaoInicial.css" />
   </ItemGroup>
 
   <ItemGroup>
