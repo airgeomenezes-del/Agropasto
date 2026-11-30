@@ -422,7 +422,7 @@
                         else
                         {
                             <span>
-                                Calcular formulação
+                                Calcular
                             </span>
                         }
 
@@ -564,40 +564,36 @@
                         </div>
                     </div>
                 }
-
-                <!-- GERAR PDF -->
-                <div class="acoes-pdf">
-                    <button type="button"
-                            class="btn-gerar-pdf"
-                            disabled="@GerandoPdf"
-                            @onclick="() => GerarPdf(teste)">
-
-                        @if (GerandoPdf)
-                        {
-                            <span>Gerando PDF...</span>
-                        }
-                        else
-                        {
-                            <span>Gerar relatório PDF</span>
-                        }
-
-                    </button>
-                </div>
+                               
 
             </div>
+
+            <!-- GERAR PDF -->
+            <section class="milho-card milho-pdf-final">
+
+                <button type="button"
+                        class="milho-btn principal"
+                        disabled="@GerandoPdf"
+                        @onclick="() => GerarPdf(teste)">
+
+                    @if (GerandoPdf)
+                    {
+                        <span>Gerando PDF...</span>
+                    }
+                    else
+                    {
+                        <span>Gerar relatório</span>
+                    }
+
+                </button>
+               
+
+            </section>
         }
     }
 
 </div>
 
-<!-- NOVA FORMULAÇÃO -->
-<div class="nova-formulacao">
-    <button type="button"
-            class="btn-nova-formulacao"
-            @onclick="AdicionarFormulação">
-        + Nova formulação
-    </button>
-</div>
 
 @code {
 
