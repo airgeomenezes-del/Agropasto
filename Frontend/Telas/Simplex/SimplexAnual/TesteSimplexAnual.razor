@@ -215,7 +215,7 @@
 
             @(PaginaService.CalculandoRecomendacao
                         ? "Calculando recomendação..."
-                        : $"Calcular recomendação de {PaginaService.NomeCulturaSelecionada}")
+                        : $"Calcular Recomendação")
 
         </button>
 
@@ -439,11 +439,11 @@
                     <button type="button"
                             class="milho-btn principal"
                             disabled="@fase.Calculando"
-                            @onclick="() => PaginaService.CalcularFaseAsync(fase)">
+                            @onclick="() => CalcularFaseComAlertaAsync(fase)">
 
                         @(fase.Calculando
                                         ? "Calculando..."
-                                        : "Calcular mistura de menor custo")
+                                        : "Calcular")
 
             </button>
         </div>
@@ -603,11 +603,11 @@
                             @onclick="GerarRelatorioPdfAsync">
 
                         @(GerandoPdf
-                                        ? "Gerando relatório..."
-                                        : "Gerar relatório PDF")
+                                    ? "Gerando relatório..."
+                                    : "Gerar relatório")
 
-            </button>
-        </div>
+                    </button>
+                </div>
 
                 </section>
         }
@@ -647,6 +647,79 @@
             fertilizante,
             e);
     }
+
+    // =========================================================
+    // ALERTA
+    // =========================================================
+
+    private async Task Alerta()
+    {
+        await JS.InvokeVoidAsync(
+            "alert",
+            "Não foi possivel encontrar uma solução, por favor revise suas restrições e fertilizantes!");
+    }
+
+    // =========================================================
+    // CALCULAR FASE COM ALERTA
+    // =========================================================
+
+    private async Task CalcularFaseComAlertaAsync(TesteFormulacaoAnual fase)
+    {
+        try
+        {
+            await PaginaService.CalcularFaseAsync(fase);
+
+            bool resultadoInviavel =
+                fase.Resultado is not null &&
+                IndicaSemSolucao(fase.Resultado.Status);
+
+            bool avisoSemSolucao =
+                fase.Resultado is null &&
+                IndicaSemSolucao(PaginaService.Aviso);
+
+            bool erroNoCalculo =
+                fase.Resultado is null &&
+                !string.IsNullOrWhiteSpace(PaginaService.Erro);
+
+            if (resultadoInviavel || avisoSemSolucao || erroNoCalculo)
+            {
+                // Não exibe um resultado inviável como se fosse válido
+                if (resultadoInviavel)
+                    fase.Resultado = null;
+
+                // Atualiza a tela antes do alert, que bloqueia a página
+                StateHasChanged();
+
+                await Alerta();
+            }
+        }
+        catch
+        {
+            StateHasChanged();
+            await Alerta();
+        }
+    }
+
+    // =========================================================
+    // VERIFICAR SE O TEXTO INDICA FALTA DE SOLUÇÃO
+    // =========================================================
+
+    private static bool IndicaSemSolucao(string? texto)
+    {
+        if (string.IsNullOrWhiteSpace(texto))
+            return false;
+
+        return texto.Contains("Não foi encontrada", StringComparison.OrdinalIgnoreCase)
+            || texto.Contains("Nenhuma solução", StringComparison.OrdinalIgnoreCase)
+            || texto.Contains("inviável", StringComparison.OrdinalIgnoreCase)
+            || texto.Contains("inviavel", StringComparison.OrdinalIgnoreCase);
+    }
+
+
+
+
+
+
 
     protected override async Task OnInitializedAsync()
     {
