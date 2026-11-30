@@ -180,3 +180,11 @@
         align-self: flex-end;
     }
 }
+
+a.card,
+a.card:hover,
+a.card:focus,
+a.card:visited {
+    text-decoration: none;
+    color: inherit;
+}
