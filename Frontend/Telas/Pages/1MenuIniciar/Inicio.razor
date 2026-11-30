@@ -12,7 +12,7 @@
         <div class="cards-container">
 
             <!-- ANÁLISE DE SOLO -->
-            <div class="card">
+            <div class="card" @onclick="irpagina">
 
                 <div class="card-icon">
                     <span>+</span>
@@ -32,8 +32,8 @@
                             Laudo · pH · MO · CTC
                         </span>
 
-                        <a href="javascript:void(0)" class="acessar" @onclick="irpagina">
-                            Acessar <span>→</span>
+                        <a href="javascript:void(0)" class="acessar">
+                            Acessar 
                         </a>
 
                     </div>
@@ -45,7 +45,7 @@
 
            
             <!-- CÁLCULO ADUBAÇÃO GERAL -->
-            <div class="card">
+            @*  <div class="card" @onclick="irpagina4">
 
                 <div class="card-icon">
                     <span>+</span>
@@ -65,7 +65,7 @@
                             IAC · Embrapa · kg/ha
                         </span>
 
-                        <a href="javascript:void(0)" class="acessar" @onclick="irpagina4">
+                        <a href="javascript:void(0)" class="acessar">
                             Acessar <span>→</span>
                         </a>
 
@@ -73,12 +73,12 @@
 
                 </div>
 
-            </div>
+            </div> *@
 
 
 
             <!-- CÁLCULO DE CORREÇÃO V% -->
-            <div class="card">
+            <div class="card" @onclick="irpagina3">
 
                 <div class="card-icon">
                     <span>+</span>
@@ -98,7 +98,7 @@
                             Área · Perímetro · Coordenadas xlx
                         </span>
 
-                        <a href="javascript:void(0)" class="acessar" @onclick="irpagina3">
+                        <a href="javascript:void(0)" class="acessar">
                             Acessar <span>→</span>
                         </a>
 
