@@ -11,7 +11,7 @@
         <div class="cards-container">
 
             <!-- ANÁLISE DE SOLO -->
-            <div class="card" @onclick="irpagina">
+            <a href="/Analises" class="card">
 
                 <div class="card-icon">
                     <span>+</span>
@@ -39,12 +39,12 @@
 
                 </div>
 
-            </div>
+            </a>
 
 
            
             <!-- CÁLCULO ADUBAÇÃO GERAL -->
-            @*  <div class="card" @onclick="irpagina4">
+            @*  <a href="/SimplexGeral" class="card">
 
                 <div class="card-icon">
                     <span>+</span>
@@ -72,12 +72,12 @@
 
                 </div>
 
-            </div> *@
+            </a> *@
 
 
 
             <!-- CÁLCULO DE CORREÇÃO V% -->
-            <div class="card" @onclick="irpagina3">
+            <a href="/NDVI" class="card">
 
                 <div class="card-icon">
                     <span>+</span>
@@ -105,7 +105,7 @@
 
                 </div>
 
-            </div>
+            </a>
 
 
         </div>
@@ -124,21 +124,7 @@
 
 
 @code {
-    private void irpagina()
-    {
-        Navigation.NavigateTo("/Analises");
-    }
-    
-
-    private void irpagina3()
-    {
-        Navigation.NavigateTo("/NDVI");
-    }
-
-    private void irpagina4()
-    {
-        Navigation.NavigateTo("/SimplexGeral");
-    }
+   
     //Protege pagina
     protected override async Task OnInitializedAsync()
     {
