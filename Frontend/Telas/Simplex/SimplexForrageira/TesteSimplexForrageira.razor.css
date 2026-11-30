@@ -741,3 +741,87 @@
 
     }
 }
+
+/* =========================================================
+   CARDS
+   ========================================================= */
+
+.milho-card {
+    width: 100%;
+    margin-bottom: 25px;
+    padding: 26px;
+    background: #ffffff;
+    border: 1px solid #dfe6df;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(25, 70, 35, 0.07);
+    min-width: 0;
+}
+
+.milho-card-titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #e8ede8;
+}
+
+    .milho-card-titulo h2 {
+        margin: 0;
+        color: #214b29;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .milho-card-titulo p {
+        margin: 8px 0 0;
+        color: #707970;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+.milho-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #dff1df;
+    color: #23682b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.milho-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+    .milho-btn.principal {
+        background: #287a32;
+        color: #ffffff;
+    }
+
+        .milho-btn.principal:hover:not(:disabled) {
+            background: #216528;
+            transform: translateY(-1px);
+        }
+
+    .milho-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+    }
