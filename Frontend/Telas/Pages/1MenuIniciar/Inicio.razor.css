@@ -27,6 +27,7 @@
     transition: all 0.2s ease;
     display: flex;
     flex-direction: column;
+    cursor: pointer;
 }
 
     .card:hover {
@@ -160,6 +161,7 @@
 
     .cards-container {
         grid-template-columns: 1fr;
+
     }
 }
 
