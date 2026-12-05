@@ -8,16 +8,13 @@ namespace Backend.Services
     {
         private readonly string _connectionString;
 
-
-        public TrazerFertilizantes(
-            IConfiguration configuration)
+        public TrazerFertilizantes(IConfiguration configuration)
         {
             _connectionString =
                 configuration.GetConnectionString("Supabase")
                 ?? throw new Exception(
                     "ConnectionString 'Supabase' não encontrada.");
         }
-
 
         // =========================================================
         // TESTAR CONEXÃO
@@ -40,108 +37,97 @@ namespace Backend.Services
             }
         }
 
-
         // =========================================================
         // BUSCAR FERTILIZANTES DO SISTEMA
+        // COM PREÇO PERSONALIZADO DO USUÁRIO
         // =========================================================
 
         public async Task<List<Fertilizante>>
-            BuscarFertilizantesSistema()
+            BuscarFertilizantesSistema(Guid usuarioId)
         {
-            var lista =
-                new List<Fertilizante>();
-
+            var lista = new List<Fertilizante>();
 
             await using var conn =
-                new NpgsqlConnection(
-                    _connectionString);
-
+                new NpgsqlConnection(_connectionString);
 
             await conn.OpenAsync();
 
-
             var sql = @"
                 SELECT
-                    ""id"",
-                    ""produto"",
-                    ""preco_kg"",
-                    ""Nitrogenio"",
-                    ""Fósforo"",
-                    ""Potássio"",
-                    ""Enxofre""
-                FROM ""Fertilizantes""
-                ORDER BY ""produto"";
+                    f.""id"",
+                    f.""produto"",
+                    COALESCE(p.""preco_kg"", f.""preco_kg"") AS ""preco_kg"",
+                    f.""Nitrogenio"",
+                    f.""Fósforo"",
+                    f.""Potássio"",
+                    f.""Enxofre"",
+                    CASE
+                        WHEN p.""preco_kg"" IS NOT NULL THEN TRUE
+                        ELSE FALSE
+                    END AS ""PrecoPersonalizado""
+                FROM ""Fertilizantes"" f
+                LEFT JOIN ""FertilizantesPrecosUsuario"" p
+                    ON p.""fertilizante_id"" = f.""id""
+                    AND p.""usuario_id"" = @usuarioId
+                ORDER BY f.""produto"";
             ";
-
 
             await using var cmd =
                 new NpgsqlCommand(sql, conn);
 
+            cmd.Parameters.AddWithValue("@usuarioId", usuarioId);
 
             await using var reader =
                 await cmd.ExecuteReaderAsync();
-
 
             while (await reader.ReadAsync())
             {
                 lista.Add(new Fertilizante
                 {
-                    id =
-                        reader.GetInt32(
-                            reader.GetOrdinal("id")),
+                    id = reader.GetInt32(
+                        reader.GetOrdinal("id")),
 
-                    produto =
-                        reader.GetString(
-                            reader.GetOrdinal("produto")),
+                    produto = reader.GetString(
+                        reader.GetOrdinal("produto")),
 
-                    preco_kg =
-                        reader.GetDouble(
-                            reader.GetOrdinal("preco_kg")),
+                    preco_kg = reader.GetDouble(
+                        reader.GetOrdinal("preco_kg")),
 
-                    Nitrogenio =
-                        reader.GetDouble(
-                            reader.GetOrdinal("Nitrogenio")),
+                    Nitrogenio = reader.GetDouble(
+                        reader.GetOrdinal("Nitrogenio")),
 
-                    Fósforo =
-                        reader.GetDouble(
-                            reader.GetOrdinal("Fósforo")),
+                    Fósforo = reader.GetDouble(
+                        reader.GetOrdinal("Fósforo")),
 
-                    Potássio =
-                        reader.GetDouble(
-                            reader.GetOrdinal("Potássio")),
+                    Potássio = reader.GetDouble(
+                        reader.GetOrdinal("Potássio")),
 
-                    Exofre =
-                        reader.GetDouble(
-                            reader.GetOrdinal("Enxofre")),
+                    Exofre = reader.GetDouble(
+                        reader.GetOrdinal("Enxofre")),
 
-                    DoUsuario = false
+                    DoUsuario = false,
+
+                    PrecoPersonalizado = reader.GetBoolean(
+                        reader.GetOrdinal("PrecoPersonalizado"))
                 });
             }
-
 
             return lista;
         }
 
-
         // =========================================================
-        // BUSCAR FERTILIZANTES DO USUÁRIO
+        // BUSCAR FERTILIZANTES CADASTRADOS PELO USUÁRIO
         // =========================================================
 
         public async Task<List<Fertilizante>>
-            BuscarFertilizantesUsuario(
-                Guid usuarioId)
+            BuscarFertilizantesUsuario(Guid usuarioId)
         {
-            var lista =
-                new List<Fertilizante>();
-
+            var lista = new List<Fertilizante>();
 
             await using var conn =
-                new NpgsqlConnection(
-                    _connectionString);
-
+                new NpgsqlConnection(_connectionString);
 
             await conn.OpenAsync();
-
 
             var sql = @"
                 SELECT
@@ -157,103 +143,80 @@ namespace Backend.Services
                 ORDER BY ""produto"";
             ";
 
-
             await using var cmd =
                 new NpgsqlCommand(sql, conn);
 
-
-            cmd.Parameters.AddWithValue(
-                "@usuarioId",
-                usuarioId);
-
+            cmd.Parameters.AddWithValue("@usuarioId", usuarioId);
 
             await using var reader =
                 await cmd.ExecuteReaderAsync();
-
 
             while (await reader.ReadAsync())
             {
                 lista.Add(new Fertilizante
                 {
-                    id =
-                        reader.GetInt32(
-                            reader.GetOrdinal("id")),
+                    id = reader.GetInt32(
+                        reader.GetOrdinal("id")),
 
-                    produto =
-                        reader.GetString(
-                            reader.GetOrdinal("produto")),
+                    produto = reader.GetString(
+                        reader.GetOrdinal("produto")),
 
-                    preco_kg =
-                        reader.GetDouble(
-                            reader.GetOrdinal("preco_kg")),
+                    preco_kg = reader.GetDouble(
+                        reader.GetOrdinal("preco_kg")),
 
-                    Nitrogenio =
-                        reader.GetDouble(
-                            reader.GetOrdinal("Nitrogenio")),
+                    Nitrogenio = reader.GetDouble(
+                        reader.GetOrdinal("Nitrogenio")),
 
-                    Fósforo =
-                        reader.GetDouble(
-                            reader.GetOrdinal("Fósforo")),
+                    Fósforo = reader.GetDouble(
+                        reader.GetOrdinal("Fósforo")),
 
-                    Potássio =
-                        reader.GetDouble(
-                            reader.GetOrdinal("Potássio")),
+                    Potássio = reader.GetDouble(
+                        reader.GetOrdinal("Potássio")),
 
-                    Exofre =
-                        reader.GetDouble(
-                            reader.GetOrdinal("Enxofre")),
+                    Exofre = reader.GetDouble(
+                        reader.GetOrdinal("Enxofre")),
 
-                    DoUsuario = true
+                    DoUsuario = true,
+
+                    PrecoPersonalizado = false
                 });
             }
 
-
             return lista;
         }
-
 
         // =========================================================
         // BUSCAR SISTEMA + USUÁRIO
         // =========================================================
 
         public async Task<List<Fertilizante>>
-            BuscarFertilizantes(
-                Guid usuarioId)
+            BuscarFertilizantes(Guid usuarioId)
         {
             var sistema =
-                await BuscarFertilizantesSistema();
-
+                await BuscarFertilizantesSistema(usuarioId);
 
             var usuario =
-                await BuscarFertilizantesUsuario(
-                    usuarioId);
-
+                await BuscarFertilizantesUsuario(usuarioId);
 
             sistema.AddRange(usuario);
-
 
             return sistema
                 .OrderBy(x => x.produto)
                 .ToList();
         }
 
-
         // =========================================================
         // INSERIR FERTILIZANTE DO USUÁRIO
         // =========================================================
 
-        public async Task<int>
-            InserirFertilizante(
-                Guid usuarioId,
-                NovoFertilizante fertilizante)
+        public async Task<int> InserirFertilizante(
+            Guid usuarioId,
+            NovoFertilizante fertilizante)
         {
             await using var conn =
-                new NpgsqlConnection(
-                    _connectionString);
-
+                new NpgsqlConnection(_connectionString);
 
             await conn.OpenAsync();
-
 
             var sql = @"
                 INSERT INTO ""FertilizantesUsuario""
@@ -279,56 +242,43 @@ namespace Backend.Services
                 RETURNING ""id"";
             ";
 
-
             await using var cmd =
                 new NpgsqlCommand(sql, conn);
 
+            cmd.Parameters.AddWithValue(
+                "@usuarioId", usuarioId);
 
             cmd.Parameters.AddWithValue(
-                "@usuarioId",
-                usuarioId);
-
+                "@produto", fertilizante.produto.Trim());
 
             cmd.Parameters.AddWithValue(
-                "@produto",
-                fertilizante.produto.Trim());
-
+                "@preco", fertilizante.preco_kg);
 
             cmd.Parameters.AddWithValue(
-                "@preco",
-                fertilizante.preco_kg);
-
+                "@nitrogenio", fertilizante.Nitrogenio);
 
             cmd.Parameters.AddWithValue(
-                "@nitrogenio",
-                fertilizante.Nitrogenio);
-
+                "@fosforo", fertilizante.Fósforo);
 
             cmd.Parameters.AddWithValue(
-                "@fosforo",
-                fertilizante.Fósforo);
-
+                "@potassio", fertilizante.Potássio);
 
             cmd.Parameters.AddWithValue(
-                "@potassio",
-                fertilizante.Potássio);
+                "@enxofre", fertilizante.Exofre);
 
-
-            cmd.Parameters.AddWithValue(
-                "@enxofre",
-                fertilizante.Exofre);
-
-
-            var resultado =
-                await cmd.ExecuteScalarAsync();
-
+            var resultado = await cmd.ExecuteScalarAsync();
 
             return Convert.ToInt32(resultado);
         }
 
-        public async Task<bool> ExcluirFertilizante(
-        Guid usuarioId,
-        int fertilizanteId)
+        // =========================================================
+        // ATUALIZAR FERTILIZANTE DO USUÁRIO
+        // =========================================================
+
+        public async Task<bool> AtualizarFertilizanteUsuario(
+            Guid usuarioId,
+            int fertilizanteId,
+            NovoFertilizante fertilizante)
         {
             await using var conn =
                 new NpgsqlConnection(_connectionString);
@@ -336,27 +286,183 @@ namespace Backend.Services
             await conn.OpenAsync();
 
             var sql = @"
-        DELETE FROM ""FertilizantesUsuario""
-        WHERE ""id"" = @id
-          AND ""usuario_id"" = @usuarioId;
-    ";
+                UPDATE ""FertilizantesUsuario""
+                SET
+                    ""produto"" = @produto,
+                    ""preco_kg"" = @preco,
+                    ""Nitrogenio"" = @nitrogenio,
+                    ""Fósforo"" = @fosforo,
+                    ""Potássio"" = @potassio,
+                    ""Enxofre"" = @enxofre
+                WHERE
+                    ""id"" = @id
+                    AND ""usuario_id"" = @usuarioId;
+            ";
 
             await using var cmd =
                 new NpgsqlCommand(sql, conn);
 
             cmd.Parameters.AddWithValue(
-                "@id",
-                fertilizanteId);
+                "@id", fertilizanteId);
 
             cmd.Parameters.AddWithValue(
-                "@usuarioId",
-                usuarioId);
+                "@usuarioId", usuarioId);
 
-            var linhasAfetadas =
-                await cmd.ExecuteNonQueryAsync();
+            cmd.Parameters.AddWithValue(
+                "@produto", fertilizante.produto.Trim());
 
-            return linhasAfetadas > 0;
+            cmd.Parameters.AddWithValue(
+                "@preco", fertilizante.preco_kg);
+
+            cmd.Parameters.AddWithValue(
+                "@nitrogenio", fertilizante.Nitrogenio);
+
+            cmd.Parameters.AddWithValue(
+                "@fosforo", fertilizante.Fósforo);
+
+            cmd.Parameters.AddWithValue(
+                "@potassio", fertilizante.Potássio);
+
+            cmd.Parameters.AddWithValue(
+                "@enxofre", fertilizante.Exofre);
+
+            return await cmd.ExecuteNonQueryAsync() > 0;
+        }
+
+        // =========================================================
+        // EXCLUIR FERTILIZANTE DO USUÁRIO
+        // =========================================================
+
+        public async Task<bool> ExcluirFertilizante(
+            Guid usuarioId,
+            int fertilizanteId)
+        {
+            await using var conn =
+                new NpgsqlConnection(_connectionString);
+
+            await conn.OpenAsync();
+
+            var sql = @"
+                DELETE FROM ""FertilizantesUsuario""
+                WHERE ""id"" = @id
+                  AND ""usuario_id"" = @usuarioId;
+            ";
+
+            await using var cmd =
+                new NpgsqlCommand(sql, conn);
+
+            cmd.Parameters.AddWithValue(
+                "@id", fertilizanteId);
+
+            cmd.Parameters.AddWithValue(
+                "@usuarioId", usuarioId);
+
+            return await cmd.ExecuteNonQueryAsync() > 0;
+        }
+
+        // =========================================================
+        // SALVAR PREÇO PERSONALIZADO
+        // =========================================================
+
+        public async Task SalvarPrecoPersonalizado(
+            Guid usuarioId,
+            int fertilizanteId,
+            double precoKg)
+        {
+            await using var conn =
+                new NpgsqlConnection(_connectionString);
+
+            await conn.OpenAsync();
+
+            var sql = @"
+                INSERT INTO ""FertilizantesPrecosUsuario""
+                (
+                    ""usuario_id"",
+                    ""fertilizante_id"",
+                    ""preco_kg""
+                )
+                VALUES
+                (
+                    @usuarioId,
+                    @fertilizanteId,
+                    @preco
+                )
+                ON CONFLICT (""usuario_id"", ""fertilizante_id"")
+                DO UPDATE SET
+                    ""preco_kg"" = EXCLUDED.""preco_kg"";
+            ";
+
+            await using var cmd =
+                new NpgsqlCommand(sql, conn);
+
+            cmd.Parameters.AddWithValue(
+                "@usuarioId", usuarioId);
+
+            cmd.Parameters.AddWithValue(
+                "@fertilizanteId", fertilizanteId);
+
+            cmd.Parameters.AddWithValue(
+                "@preco", precoKg);
+
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        // =========================================================
+        // RESTAURAR PREÇO ORIGINAL DO SISTEMA
+        // =========================================================
+
+        public async Task<bool> RestaurarPrecoOriginal(
+            Guid usuarioId,
+            int fertilizanteId)
+        {
+            await using var conn =
+                new NpgsqlConnection(_connectionString);
+
+            await conn.OpenAsync();
+
+            var sql = @"
+                DELETE FROM ""FertilizantesPrecosUsuario""
+                WHERE ""usuario_id"" = @usuarioId
+                  AND ""fertilizante_id"" = @fertilizanteId;
+            ";
+
+            await using var cmd =
+                new NpgsqlCommand(sql, conn);
+
+            cmd.Parameters.AddWithValue(
+                "@usuarioId", usuarioId);
+
+            cmd.Parameters.AddWithValue(
+                "@fertilizanteId", fertilizanteId);
+
+            return await cmd.ExecuteNonQueryAsync() > 0;
+        }
+
+        // =========================================================
+        // VERIFICAR SE FERTILIZANTE PERTENCE AO SISTEMA
+        // =========================================================
+
+        public async Task<bool> ExisteFertilizanteSistema(int id)
+        {
+            await using var conn =
+                new NpgsqlConnection(_connectionString);
+
+            await conn.OpenAsync();
+
+            var sql = @"
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM ""Fertilizantes""
+                    WHERE ""id"" = @id
+                );
+            ";
+
+            await using var cmd =
+                new NpgsqlCommand(sql, conn);
+
+            cmd.Parameters.AddWithValue("@id", id);
+
+            return (bool)(await cmd.ExecuteScalarAsync() ?? false);
         }
     }
-
 }
