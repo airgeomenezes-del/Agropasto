@@ -1,4 +1,5 @@
-﻿/* ============================================================
+﻿
+/* ============================================================
    PÁGINA
    ============================================================ */
 
@@ -7,7 +8,12 @@
     margin: 0 auto;
     padding: 30px;
     font-family: Arial, Helvetica, sans-serif;
+    color: #1f2937;
 }
+
+    .fertilizantes-page * {
+        box-sizing: border-box;
+    }
 
 
 /* ============================================================
@@ -31,6 +37,7 @@
 .header-icon {
     width: 58px;
     height: 58px;
+    flex-shrink: 0;
     border-radius: 16px;
     display: flex;
     align-items: center;
@@ -43,7 +50,7 @@
     margin: 0;
     color: #1b4332;
     font-size: 28px;
-    font-weight: 700;    
+    font-weight: 700;
 }
 
 .header-info p {
@@ -57,22 +64,25 @@
    BOTÃO NOVO
    ============================================================ */
 
-.btn-nova {
+.btn-nova,
+.btn-nova-empty {
     border: none;
     border-radius: 10px;
     background: #2e7d32;
     color: white;
     padding: 12px 20px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    transition: 0.2s ease;
 }
 
-    .btn-nova:hover {
+    .btn-nova:hover,
+    .btn-nova-empty:hover {
         background: #256b2a;
         transform: translateY(-1px);
         box-shadow: 0 5px 14px rgba(46, 125, 50, 0.2);
@@ -85,7 +95,7 @@
 
 
 /* ============================================================
-   CADASTRO
+   CADASTRO E EDIÇÃO
    ============================================================ */
 
 .cadastro-container {
@@ -101,6 +111,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+    gap: 15px;
     margin-bottom: 25px;
 }
 
@@ -119,6 +130,7 @@
 .btn-fechar {
     width: 36px;
     height: 36px;
+    flex-shrink: 0;
     border: none;
     border-radius: 9px;
     background: #f3f4f6;
@@ -132,6 +144,11 @@
     .btn-fechar:hover {
         background: #e5e7eb;
         color: #222;
+    }
+
+    .btn-fechar:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
     }
 
 
@@ -149,6 +166,7 @@
     display: flex;
     flex-direction: column;
     gap: 7px;
+    min-width: 0;
 }
 
 .campo-produto {
@@ -163,7 +181,6 @@
 
 .form-input {
     width: 100%;
-    box-sizing: border-box;
     height: 44px;
     padding: 0 13px;
     border: 1px solid #d1d5db;
@@ -184,13 +201,19 @@
         color: #9ca3af;
     }
 
+    .form-input:disabled {
+        background: #f3f4f6;
+        cursor: not-allowed;
+    }
+
 
 /* ============================================================
-   PREÇO
+   PREÇO NO FORMULÁRIO
    ============================================================ */
 
 .input-com-prefixo {
     position: relative;
+    width: 100%;
 }
 
     .input-com-prefixo > span {
@@ -210,7 +233,7 @@
 
 
 /* ============================================================
-   AÇÕES FORMULÁRIO
+   AÇÕES DO FORMULÁRIO
    ============================================================ */
 
 .form-actions {
@@ -320,7 +343,7 @@
 
 
 /* ============================================================
-   GRID
+   GRID DE FERTILIZANTES
    ============================================================ */
 
 .fertilizantes-grid {
@@ -335,6 +358,7 @@
    ============================================================ */
 
 .fertilizante-card {
+    min-width: 0;
     background: white;
     border: 1px solid #e0e8e2;
     border-radius: 16px;
@@ -350,7 +374,7 @@
 
 
 /* ============================================================
-   TOPO CARD
+   TOPO DO CARD
    ============================================================ */
 
 .card-top {
@@ -358,7 +382,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 15px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .produto-info {
@@ -385,7 +409,7 @@
     color: #1f2937;
     font-size: 17px;
     font-weight: 700;
-    word-break: break-word;
+    overflow-wrap: anywhere;
 }
 
 
@@ -396,8 +420,19 @@
 .card-acoes {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-shrink: 0;
+}
+
+.acoes-fertilizante {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 15px;
+    padding-top: 13px;
+    border-top: 1px solid #edf1ee;
 }
 
 
@@ -424,28 +459,112 @@
 
 
 /* ============================================================
-   BOTÃO EXCLUIR
+   IDENTIFICAÇÃO DE PREÇO PERSONALIZADO
    ============================================================ */
+
+.preco-personalizado {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: #fff7ed;
+    color: #b45309;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.preco-original {
+    color: #9ca3af;
+    font-size: 11px;
+    text-decoration: line-through;
+}
+
+
+/* ============================================================
+   BOTÕES DE AÇÃO
+   ============================================================ */
+
+.btn-editar,
+.btn-preco,
+.btn-restaurar,
+.btn-excluir {
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btn-editar {
+    border: 1px solid #cfe0f5;
+    background: #f0f6ff;
+    color: #2563a8;
+}
+
+    .btn-editar:hover {
+        background: #e0edff;
+        border-color: #a9c8ee;
+    }
+
+.btn-preco {
+    border: 1px solid #cce5d1;
+    background: #f0f9f1;
+    color: #28743a;
+}
+
+    .btn-preco:hover {
+        background: #e0f2e3;
+        border-color: #a8d4b0;
+    }
+
+.btn-restaurar {
+    border: 1px solid #e5d5b5;
+    background: #fffbeb;
+    color: #a16207;
+}
+
+    .btn-restaurar:hover {
+        background: #fef3c7;
+        border-color: #e8cb8d;
+    }
 
 .btn-excluir {
     width: 36px;
     height: 36px;
+    padding: 0;
     border: 1px solid #f0d1d1;
     border-radius: 9px;
     background: #fff7f7;
     color: #c62828;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 16px;
     cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    transition: 0.2s ease;
 }
 
     .btn-excluir:hover {
         background: #ffebee;
         border-color: #e5a5a5;
         transform: translateY(-1px);
+    }
+
+    .btn-editar:disabled,
+    .btn-preco:disabled,
+    .btn-restaurar:disabled,
+    .btn-excluir:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
     }
 
 
@@ -473,6 +592,12 @@
         color: #4f46e5;
     }
 
+    .badge.personalizado {
+        background: #fff7ed;
+        color: #b45309;
+        margin-top: 5px;
+    }
+
 
 /* ============================================================
    NUTRIENTES
@@ -487,6 +612,7 @@
 }
 
 .nutriente {
+    min-width: 0;
     background: #f8faf8;
     border-radius: 10px;
     padding: 10px 7px;
@@ -548,7 +674,6 @@
 }
 
 @keyframes girar {
-
     from {
         transform: rotate(0deg);
     }
@@ -562,11 +687,6 @@
     margin: 0;
     font-size: 14px;
 }
-
-
-/* ============================================================
-   MINI SPINNER
-   ============================================================ */
 
 .mini-spinner {
     width: 16px;
@@ -619,102 +739,101 @@
     font-size: 14px;
 }
 
-.btn-nova-empty {
-    border: none;
-    border-radius: 9px;
-    background: #2e7d32;
-    color: white;
-    padding: 11px 18px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-    .btn-nova-empty:hover {
-        background: #256b2a;
-    }
-
 
 /* ============================================================
-   RESPONSIVO
+   MODAIS DE FERTILIZANTES
    ============================================================ */
 
-@media (max-width: 1000px) {
-
-    .fertilizantes-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .form-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .campo-produto {
-        grid-column: span 2;
-    }
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(10, 25, 17, 0.68);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    overflow-y: auto;
+    isolation: isolate;
 }
 
-
-@media (max-width: 700px) {
-
-    .fertilizantes-page {
-        padding: 20px 15px;
-    }
-
-    .page-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .btn-nova {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .resumo {
-        grid-template-columns: 1fr;
-    }
-
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .campo-produto {
-        grid-column: span 1;
-    }
-
-    .nutrientes {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+.modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 720px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #e0e8e2;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.25);
+    pointer-events: auto;
 }
 
+.modal-preco {
+    max-width: 460px;
+}
 
-@media (max-width: 500px) {
+.modal-produto-nome {
+    color: #247347 !important;
+    font-weight: 700;
+    margin-top: 8px !important;
+}
 
-    .cadastro-container {
-        padding: 18px;
+.modal-dialog .cadastro-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+    .modal-dialog .cadastro-header h2 {
+        margin: 0 0 8px;
     }
 
-    .card-top {
-        flex-direction: column;
+    .modal-dialog .cadastro-header p {
+        margin-bottom: 5px;
     }
 
-    .card-acoes {
-        width: 100%;
-        justify-content: space-between;
+.modal-dialog .form-grid {
+    margin-bottom: 24px;
+}
+
+.modal-dialog .form-group {
+    width: 100%;
+}
+
+.modal-dialog .input-com-prefixo {
+    position: relative;
+    width: 100%;
+}
+
+    .modal-dialog .input-com-prefixo > span {
+        pointer-events: none;
     }
 
-    .preco {
-        text-align: left;
+    .modal-dialog .input-com-prefixo .form-input {
+        position: relative;
+        z-index: 2;
+        pointer-events: auto;
     }
 
-    .form-actions {
-        flex-direction: column-reverse;
-    }
+.modal-dialog .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
 
-    .btn-cancelar,
-    .btn-salvar {
-        width: 100%;
-    }
+.modal-dialog .btn-fechar {
+    flex-shrink: 0;
+}
+
+.modal-dialog button {
+    pointer-events: auto;
 }
