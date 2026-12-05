@@ -13,6 +13,9 @@
     public double Potássio { get; set; }
 
     public double Exofre { get; set; }
+
     public bool DoUsuario { get; internal set; }
+
+    public bool PrecoPersonalizado { get; set; }
 }
 
