@@ -922,6 +922,8 @@
                 "PDF gerado com sucesso. Iniciando limpeza dos dados...";
 
             await LimparDadosAposPdfAsync(sessao.AccessToken);
+
+            IrInicio();
         }
         catch (Exception ex)
         {
@@ -995,5 +997,10 @@
     public void Dispose()
     {
         PaginaService.LimparEstado();
+    }
+
+    private void IrInicio()
+    {
+        Navigation.NavigateTo("/Inicio");
     }
 }
