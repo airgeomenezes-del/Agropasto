@@ -915,6 +915,8 @@
             "downloadSimplexPdf",
             nomeArquivo,
             Convert.ToBase64String(pdfBytes));
+
+            IrInicio();
         }
         catch (Exception ex)
         {
@@ -1057,5 +1059,10 @@
         public double Quantidade { get; set; }
         public double Preco { get; set; }
         public double Custo { get; set; }
+    }
+
+    private void IrInicio()
+    {
+        Navigation.NavigateTo("/Inicio");
     }
 }
